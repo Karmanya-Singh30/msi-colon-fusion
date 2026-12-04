@@ -2,7 +2,7 @@
 
 Research code on public, de-identified TCGA data. **Not for clinical use.**
 
-Question: do H&E tiles, tumour genomics, or both predict MSI-H vs MSS status in colorectal cancer, and how much of the apparent performance is leakage or proxy signal? Cohort: 423 patients, only 63 MSI-H, so every interval is wide. All development data are TCGA; an exploratory image-only external check on CPTAC-COAD (62 patients, 14 MSI-H) found no detectable transfer (ABMIL AUROC 0.515 [0.332, 0.702]).md`. Plan and pre-registered design: `PLAN.md`.
+Question: do H&E tiles, tumour genomics, or both predict MSI-H vs MSS status in colorectal cancer, and how much of the apparent performance is leakage or proxy signal? Cohort: 423 patients, only 63 MSI-H, so every interval is wide. All development data are TCGA; an exploratory image-only external check on CPTAC-COAD (62 patients, 14 MSI-H) found no detectable transfer (ABMIL AUROC 0.515 [0.332, 0.702]). Full write-up: `report/report.md`. Plan and pre-registered design: `PLAN.md`.
 
 ## Headline results
 
