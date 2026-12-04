@@ -2,8 +2,8 @@
   "seed": 0,
   "chosen_N": 24,
   "leave_site_out_folds": 5,
-  "git_head": "5c7ca4c335fecfd88ee212b089bc9ff0331eaea0",
-  "src_or_scripts_dirty": true,
+  "git_head": "135da5f341a55b4b56fc718f77df0f60d2bbd422",
+  "src_or_scripts_dirty": false,
   "patients_csv_sha256": "68a9f94cee35ce68d704209247eeeff6848f1b5109e6f8441e15de594f3e4ab4",
   "raw_zip_sha256": {
     "TEST.zip": "f8850023d77f2b7cda624738b428e3eb14a2112f07d96cbad4fc170817fa9918",
