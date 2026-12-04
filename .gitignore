@@ -1,0 +1,23 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# data and artifacts live outside the repo (D:\Data\msi-colon); never commit these
+data/
+*.zip
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.svs
+*.png
+*.jpg
+*.jpeg
+# secrets
+.env
+*.key
+# local tool state
+.ruv-swarm/
+.agents/
