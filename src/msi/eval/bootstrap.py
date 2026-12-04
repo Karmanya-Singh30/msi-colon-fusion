@@ -7,6 +7,8 @@ def _draws(y, n_boot, seed):
     y = np.asarray(y)
     if np.isnan(y.astype(float)).any():
         raise ValueError("NaN in labels")
+    if y.sum() < 10 or (len(y) - y.sum()) < 10:
+        raise ValueError("fewer than 10 patients in a class: bootstrap CI not meaningful")
     for _ in range(n_boot):
         idx = rng.integers(0, len(y), len(y))
         if 0 < y[idx].sum() < len(idx):

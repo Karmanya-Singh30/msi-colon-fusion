@@ -13,6 +13,10 @@ def repeated_cv(patients: pd.DataFrame, folds=5, repeats=3, seed=0, label="label
     patients = patients.assign(patient_id=patients["patient_id"].astype(str).str[:12])  # TCGA patient barcode
     if patients["patient_id"].duplicated().any():
         raise ValueError("patient_id must be unique after truncation to 12 chars: one row per patient")
+    if set(patients[label].dropna().unique()) - {0, 1, False, True} or patients[label].sum() < folds:
+        raise ValueError("labels must be 0/1 with at least `folds` positives")
+    if patients["patient_id"].str.upper().duplicated().any():
+        raise ValueError("patient ids differ only by case")
     if patients[label].isna().any() or (site is not None and patients[site].isna().any()):
         raise ValueError("NaN in label or site")
     pid = patients["patient_id"].to_numpy()
@@ -33,6 +37,10 @@ def average_oof(oof: pd.DataFrame) -> pd.Series:
 
     `oof` has columns patient_id, repeat, score with exactly one row per patient and repeat.
     """
+    if not np.isfinite(oof["score"].astype(float)).all():
+        raise ValueError("non-finite out-of-fold score")
+    if oof.groupby("patient_id")["repeat"].nunique().nunique() != 1:
+        raise ValueError("patients have different numbers of repeats")
     if oof.duplicated(["patient_id", "repeat"]).any():
         raise ValueError("more than one out-of-fold score for a patient in the same repeat")
     return oof.groupby("patient_id")["score"].mean()

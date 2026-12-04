@@ -38,3 +38,10 @@ def test_paired_bootstrap_detects_a_better_model():
     y, good = binormal(rng, n=400, d=2.0)
     r = paired_boot(auroc, y, good, rng.normal(size=len(y)), n_boot=300)
     assert r["diff"] > 0.2 and r["lo"] > 0 and r["p_le_0"] == 0.0
+
+
+def test_too_few_positives_rejected():
+    import pytest
+    y = np.r_[np.ones(3), np.zeros(97)]
+    with pytest.raises(ValueError):
+        boot_ci(auroc, y, np.random.default_rng(0).random(100))

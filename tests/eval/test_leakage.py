@@ -62,3 +62,18 @@ def test_patient_missing_entirely_is_caught():
         assert_no_patient_overlap(t[t.patient_id != "TCGA-AA-0003"], expected_patients=p.patient_id)
     with pytest.raises(AssertionError):
         assert_no_patient_overlap(t.assign(role=t.role.str.title()))
+
+
+@pytest.mark.parametrize("name", ["microsatellite_instability", "MSIscore", "BRAFV600E", "hypermut", "mutations",
+                                  "total_snv", "SNV_count", "variant_count", "num_variants", "nonsynonymous_mutations"])
+def test_audit_missed_names_now_caught(name):
+    assert forbidden_features([name]) == [name]
+
+
+def test_sample_ids_collapse_in_guards_and_empty_table_fails():
+    from msi.eval.leakage import assert_no_patient_overlap
+    bad = pd.DataFrame({"patient_id": ["TCGA-AA-0001-01A", "TCGA-AA-0001-11A"], "split": ["train", "test"]})
+    with pytest.raises(AssertionError):
+        assert_no_tile_leakage(bad)
+    with pytest.raises(AssertionError):
+        assert_no_patient_overlap(pd.DataFrame(columns=["repeat", "fold", "patient_id", "role"]))

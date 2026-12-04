@@ -12,9 +12,9 @@ FORBIDDEN_TOKENS = {"TMB", "MANTIS", "MSISENSOR", "INDEL", "INDELS", "MSI", "MSI
 # Substrings of the name with separators removed.
 FORBIDDEN_PHRASES = {"TUMORMUTATIONALBURDEN", "MUTATIONBURDEN", "MUTATIONLOAD", "MUTATIONRATE", "MUTBURDEN",
                      "TOTALMUT", "NMUT", "NUMMUT", "MUTATIONSCOUNT", "TOTALMUTATION", "NMUTATIONS",
-                     "NUMMUTATIONS", "MSISENSOR", "MANTIS", "TMBSCORE", "NONSYNONYMOUSCOUNT", "FRAMESHIFTCOUNT"}
+                     "NUMMUTATIONS", "MSISENSOR", "MANTIS", "TMBSCORE", "MSISCORE", "MSISTATUS", "MICROSATELLITEINSTABILITY", "HYPERMUT", "BRAFV600E", "TOTALSNV", "SNVCOUNT", "VARIANTCOUNT", "NUMVARIANTS", "NONSYNONYMOUSMUTATIONS", "NONSYNONYMOUSCOUNT", "FRAMESHIFTCOUNT"}
 # A bare mutation count (not per-gene) is leakage; a per-gene count such as KRAS_mutation_count is fine.
-_BARE_COUNT = {"MUTATIONCOUNT", "MUTCOUNT", "MUTATIONSCOUNT"}
+_BARE_COUNT = {"MUTATIONCOUNT", "MUTCOUNT", "MUTATIONSCOUNT", "MUTATIONS", "SNVS", "VARIANTS"}
 # Limit: opaque ids (Entrez, Ensembl, cg probes) cannot be detected by name; map to symbols first.
 _OPAQUE = re.compile(r"^(\d+|ENSG\d+|CG\d+)$")
 
@@ -23,6 +23,11 @@ def assert_no_patient_overlap(split_table, expected_patients=None) -> None:
     """Fail unless, in every (repeat, fold), each patient is in exactly one of train/test, and across
     folds of a repeat each patient is tested exactly once. `expected_patients` (if given) is the
     full cohort: any patient missing from the table also fails."""
+    if len(split_table) == 0:
+        raise AssertionError("empty split table")
+    split_table = split_table.assign(patient_id=split_table.patient_id.astype(str).str[:12])
+    if expected_patients is not None:
+        expected_patients = [str(x)[:12] for x in expected_patients]
     if not split_table.role.isin(["train", "test"]).all():
         raise AssertionError("roles must be 'train' or 'test'")
     everyone = set(split_table.patient_id) if expected_patients is None else set(expected_patients)
@@ -43,7 +48,7 @@ def assert_no_tile_leakage(tiles, patient_col="patient_id", split_col="split") -
     """Fail if any patient has tiles in more than one split (tile-level splitting)."""
     if tiles[[patient_col, split_col]].isna().any().any():
         raise AssertionError("NaN patient id or split in tile table")
-    n = tiles.groupby(patient_col)[split_col].nunique()
+    n = tiles.assign(**{patient_col: tiles[patient_col].astype(str).str[:12]}).groupby(patient_col)[split_col].nunique()
     if (n > 1).any():
         raise AssertionError(f"{int((n > 1).sum())} patients have tiles in more than one split")
 

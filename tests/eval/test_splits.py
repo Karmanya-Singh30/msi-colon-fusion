@@ -81,3 +81,13 @@ def test_adjacent_seeds_do_not_share_a_repeat():
     p = make_patients(60)
     a, b = repeated_cv(p, seed=0), repeated_cv(p, seed=1)
     assert not a[a.repeat == 1].reset_index(drop=True).equals(b[b.repeat == 0].reset_index(drop=True))
+
+
+def test_bad_labels_and_nan_oof_rejected():
+    p = make_patients(30)
+    with pytest.raises(ValueError):
+        repeated_cv(p.assign(label=0))
+    with pytest.raises(ValueError):
+        repeated_cv(p.assign(label=p.label * 2))
+    with pytest.raises(ValueError):
+        average_oof(pd.DataFrame({"patient_id": ["a", "b"], "repeat": [0, 0], "score": [0.1, np.nan]}))
