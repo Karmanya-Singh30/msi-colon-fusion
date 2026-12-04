@@ -6,7 +6,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 
 from .bootstrap import boot_ci
-from .metrics import auroc, prevalence_scores
+from .ids import normalise_series
+from .metrics import auroc
 from .splits import average_oof, repeated_cv
 
 
@@ -15,9 +16,11 @@ def run_baseline(patients: pd.DataFrame, X: np.ndarray | None = None, kind="dumm
 
     `X` rows align with `patients` rows (one mean tile feature vector per patient). Returns ((auroc, lo, hi), per-patient score).
     """
+    if kind not in ("dummy", "tilemean"):
+        raise ValueError(f"unknown baseline kind {kind!r}")
     if kind == "tilemean" and (X is None or len(X) != len(patients)):
         raise ValueError("tilemean needs X with one row per patient")
-    pat = patients.assign(patient_id=patients["patient_id"].astype(str).str[:12]).reset_index(drop=True)
+    pat = patients.assign(patient_id=normalise_series(patients["patient_id"])).reset_index(drop=True)
     idx = {p: i for i, p in enumerate(pat["patient_id"])}
     y = pat["label"].to_numpy()
     split = repeated_cv(pat, folds, repeats, seed, site="site" if "site" in pat else None)
@@ -27,7 +30,7 @@ def run_baseline(patients: pd.DataFrame, X: np.ndarray | None = None, kind="dumm
         te_ids = d.loc[d.role == "test", "patient_id"].tolist()
         te = [idx[p] for p in te_ids]
         if kind == "dummy":
-            s = prevalence_scores(y[tr], len(te))
+            s = np.zeros(len(te))  # constant score: exactly chance (per-fold prevalence would anti-correlate with the test label)
         else:
             m = make_pipeline(StandardScaler(), LogisticRegression(C=0.1, max_iter=1000)).fit(X[tr], y[tr])
             s = m.predict_proba(X[te])[:, 1]

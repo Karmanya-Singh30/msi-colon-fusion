@@ -1,0 +1,5 @@
+image_split,image_label,n_patients,min,median,max,mean
+test,0,121,2,250.0,500,224.3
+test,1,21,107,250.0,500,248.7
+train,0,239,1,42.0,99,40.9
+train,1,42,2,250.0,250,232.8

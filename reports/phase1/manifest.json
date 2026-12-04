@@ -1,0 +1,20 @@
+{
+  "seed": 0,
+  "chosen_N": 24,
+  "leave_site_out_folds": 5,
+  "git_head": "5c7ca4c335fecfd88ee212b089bc9ff0331eaea0",
+  "src_or_scripts_dirty": true,
+  "patients_csv_sha256": "68a9f94cee35ce68d704209247eeeff6848f1b5109e6f8441e15de594f3e4ab4",
+  "raw_zip_sha256": {
+    "TEST.zip": "f8850023d77f2b7cda624738b428e3eb14a2112f07d96cbad4fc170817fa9918",
+    "TRAIN.zip": "5fe61fd69dd72ced14db58ca92918d9a0c02f33344846236dd160cfd976883ab"
+  },
+  "outputs_sha256": {
+    "tile_counts.csv": "b653ac8ad7be1a1e2d83db80aa4ea637c66e73c7df764e1187d2f8f3a3ad429a",
+    "tile_count_summary.csv": "d0add3d01509255d8cea77c7783989db8fdb6db2b5f674d5a99071485d2d34ce",
+    "chosen_N.md": "76dd0710267b8a8e5fbb23fdb5e3c75909bc9f6d7acabceaa63e52ce70ec77a9",
+    "splits_repeated_cv.csv": "bd262f7bf6b218a37d3fb819947dba4262d87183cc38bad8d8cb30045d79b728",
+    "splits_leave_site_out.csv": "e2cc2a3913a1eabbf13595c42a9c9262e3da47eed07d11750982689c9d7ad50e",
+    "README.md": "7f5a105ec581f3c253f7496d2ce493c357eac8ad1aaf235a8c3fdd852279bf7d"
+  }
+}

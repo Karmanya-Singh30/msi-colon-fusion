@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold, StratifiedKFold
 
+from .ids import normalise_series
 from .metrics import auroc
 
 
@@ -25,9 +26,11 @@ def per_group_auroc(df: pd.DataFrame, group="site", label="label", score="score"
 
 def leave_site_out(patients: pd.DataFrame, folds=5, label="label") -> pd.DataFrame:
     """Whole sites held out together (GroupKFold on TSS). Raises if a test fold lacks a class."""
-    pid = patients["patient_id"].astype(str).str[:12].to_numpy()
+    pid = normalise_series(patients["patient_id"]).to_numpy()
     if len(set(pid)) != len(pid):
-        raise ValueError("patient_id must be unique after truncation to 12 chars")
+        raise ValueError("patient_id must be unique after normalisation")
+    if patients[label].isna().any():
+        raise ValueError("NaN in label")
     groups = np.array([tss_of(p) for p in pid])
     y = patients[label].to_numpy()
     rows = []
@@ -43,7 +46,12 @@ def inner_oof_split(train: pd.DataFrame, folds=5, seed=0, label="label") -> pd.D
 
     Returns (fold, patient_id, role); fit the stacker on inner out-of-fold scores only.
     """
-    pid = train["patient_id"].astype(str).str[:12].to_numpy()
+    pid = normalise_series(train["patient_id"]).to_numpy()
+    y = train[label]
+    if len(set(pid)) != len(pid):
+        raise ValueError("patient_id must be unique after normalisation")
+    if y.isna().any() or set(y.unique()) - {0, 1} or y.sum() < folds:
+        raise ValueError("labels must be 0/1 with at least `folds` positives")
     rows = []
     skf = StratifiedKFold(folds, shuffle=True, random_state=int(np.random.SeedSequence([seed, 99]).generate_state(1)[0]))
     for f, (tr, te) in enumerate(skf.split(pid, train[label].to_numpy())):
@@ -53,7 +61,9 @@ def inner_oof_split(train: pd.DataFrame, folds=5, seed=0, label="label") -> pd.D
 
 def tile_count_report(tiles: pd.DataFrame, patients: pd.DataFrame, split="split", label="label") -> pd.DataFrame:
     """Tiles per patient by split and class; patients with zero tiles are listed with count 0."""
-    n = tiles.assign(patient_id=tiles["patient_id"].astype(str).str[:12]).groupby("patient_id").size()
-    p = patients.assign(patient_id=patients["patient_id"].astype(str).str[:12]).set_index("patient_id")
+    n = tiles.assign(patient_id=normalise_series(tiles["patient_id"])).groupby("patient_id").size()
+    if set(n.index) - set(normalise_series(patients["patient_id"])):
+        raise ValueError("tiles belong to patients missing from the patient table")
+    p = patients.assign(patient_id=normalise_series(patients["patient_id"])).set_index("patient_id")
     p["n_tiles"] = n.reindex(p.index).fillna(0).astype(int)
     return p.groupby([split, label])["n_tiles"].agg(["count", "min", "median", "max", lambda s: int((s == 0).sum())]).rename(columns={"<lambda_0>": "zero_tile"})

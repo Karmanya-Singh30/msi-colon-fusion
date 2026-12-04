@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 
+from .ids import normalise_series
+
 
 def repeated_cv(patients: pd.DataFrame, folds=5, repeats=3, seed=0, label="label", site=None) -> pd.DataFrame:
     """Return rows (repeat, fold, patient_id, role). `patients` has unique `patient_id`, `label`, optional `site`.
@@ -10,9 +12,9 @@ def repeated_cv(patients: pd.DataFrame, folds=5, repeats=3, seed=0, label="label
     Stratified by label; if `site` is given, by site+label, but any site+label group with fewer
     than `folds` patients falls back to label only (so rare sites are not balanced).
     """
-    patients = patients.assign(patient_id=patients["patient_id"].astype(str).str[:12])  # TCGA patient barcode
+    patients = patients.assign(patient_id=normalise_series(patients["patient_id"]))
     if patients["patient_id"].duplicated().any():
-        raise ValueError("patient_id must be unique after truncation to 12 chars: one row per patient")
+        raise ValueError("patient_id must be unique after normalisation (case, spaces, underscore, 12 chars): one row per patient")
     if set(patients[label].dropna().unique()) - {0, 1, False, True} or patients[label].sum() < folds:
         raise ValueError("labels must be 0/1 with at least `folds` positives")
     if patients["patient_id"].str.upper().duplicated().any():
