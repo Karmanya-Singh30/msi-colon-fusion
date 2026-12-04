@@ -72,3 +72,15 @@ def test_stacker_inputs_are_inner_rows_only(monkeypatch):
     run_outer_fold(make_bases([], ids, y), {"f": ["img", "gen"]}, tr, te, y, seed=7)
     assert list(seen[0].index) == sorted(tr) or set(seen[0].index) == set(tr)
     assert not set(seen[0].index) & set(te)
+
+
+def test_stacker_scaler_uses_inner_logits_only(monkeypatch):
+    ids, y = cohort(seed=8)
+    cap = []
+    real = nested.fit_stacker
+    def spy(inner, yy, cols, **k):
+        m = real(inner, yy, cols, **k); cap.append((inner[cols].to_numpy(), m)); return m
+    monkeypatch.setattr(nested, "fit_stacker", spy)
+    run_outer_fold(make_bases([], ids, y), {"f": ["img", "gen"]}, ids[:90], ids[90:], y, seed=9)
+    inner, m = cap[0]
+    assert np.allclose(m[0].mean_, nested.logit(inner).mean(0))      # scaler fit on inner OOF logits only
