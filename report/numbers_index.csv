@@ -355,3 +355,6 @@ number,claim,source_file,source_key
 2.14.1,torch version recorded as used for extraction (cu126 build),.planning/STATUS.md,Update 2026-12-04 (Phase 2/3 image-only)
 126,CUDA 12.6 wheel tag,.planning/STATUS.md,torch 2.14.1+cu126
 0.21,gradient mean rho at randomisation level 1,reports/phase6_explain/randomisation.csv,gradient level 1 (per audit_phase4_5 F6)
+0.909,random-24 removal mean AUROC,reports/phase4b/random24_control.csv,random draws mean
+0.861,random-24 removal 2.5th percentile,reports/phase4b/random24_control.csv,random draws p2.5
+0.950,random-24 removal 97.5th percentile,reports/phase4b/random24_control.csv,random draws p97.5
