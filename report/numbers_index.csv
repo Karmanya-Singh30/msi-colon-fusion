@@ -1,0 +1,361 @@
+number,claim,source_file,source_key
+0.931,strict genomics rung 3 LR (fusion models.csv gen),reports/phase5_fusion/models.csv,gen auroc (point)
+0.884,strict genomics rung 3 LR (fusion models.csv gen) CI lower,reports/phase5_fusion/models.csv,gen auroc (lo)
+0.969,strict genomics rung 3 LR (fusion models.csv gen) CI upper,reports/phase5_fusion/models.csv,gen auroc (hi)
+-0.003,fusion minus genomics alone,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs gen diff (point)
+-0.023,fusion minus genomics alone CI lower,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs gen diff (lo)
+0.016,fusion minus genomics alone CI upper,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs gen diff (hi)
+0.680,ABMIL declared primary,reports/phase5_fusion/models.csv,abmil auroc (point)
+0.600,ABMIL declared primary CI lower,reports/phase5_fusion/models.csv,abmil auroc (lo)
+0.758,ABMIL declared primary CI upper,reports/phase5_fusion/models.csv,abmil auroc (hi)
+0.606,ABMIL leave-site-out,reports/phase3/abmil_extras.json,abmil_leave_site_out (point)
+0.525,ABMIL leave-site-out CI lower,reports/phase3/abmil_extras.json,abmil_leave_site_out (lo)
+0.690,ABMIL leave-site-out CI upper,reports/phase3/abmil_extras.json,abmil_leave_site_out (hi)
+0.714,tile-mean leave-site-out,reports/phase3/image_extras.json,tilemean_leave_site_out (point)
+0.640,tile-mean leave-site-out CI lower,reports/phase3/image_extras.json,tilemean_leave_site_out (lo)
+0.787,tile-mean leave-site-out CI upper,reports/phase3/image_extras.json,tilemean_leave_site_out (hi)
+0.901,rung 1 tile-level split,reports/phase3/image_extras.json,rung1_tile_split_auroc (point)
+0.852,rung 1 tile-level split CI lower,reports/phase3/image_extras.json,rung1_tile_split_auroc (lo)
+0.946,rung 1 tile-level split CI upper,reports/phase3/image_extras.json,rung1_tile_split_auroc (hi)
+0.718,rung 2 patient-level split,reports/phase3/image_extras.json,rung2_patient_split_tile_logistic_auroc (point)
+0.646,rung 2 patient-level split CI lower,reports/phase3/image_extras.json,rung2_patient_split_tile_logistic_auroc (lo)
+0.786,rung 2 patient-level split CI upper,reports/phase3/image_extras.json,rung2_patient_split_tile_logistic_auroc (hi)
+0.844,rung 3 minus 24 MSI-prone genes (LR),reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr auroc (point)
+0.775,rung 3 minus 24 MSI-prone genes (LR) CI lower,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr auroc (lo)
+0.900,rung 3 minus 24 MSI-prone genes (LR) CI upper,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr auroc (hi)
+-0.087,paired diff r3_noMSIprone_lr vs r3_lr,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr paired_diff (point)
+-0.160,paired diff r3_noMSIprone_lr vs r3_lr CI lower,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr paired_diff (lo)
+-0.021,paired diff r3_noMSIprone_lr vs r3_lr CI upper,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr paired_diff (hi)
+0.931,rung 3 LR AUROC before ablation (r3_lr),reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_lr baseline_auroc
+0.950,rung 3 HGB AUROC before ablation,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_hgb baseline_auroc
+0.754,rung 3 HGB without MSI-prone genes,reports/phase4b/proxy_sensitivity.csv,r3_noMSIprone_hgb auroc
+0.946,rung 4 strict-consistent LR AUROC (unchanged),reports/phase4b/proxy_sensitivity.csv,r4sc_lr auroc
++0.012,rung 3 minus POLE/POLD1 paired diff,reports/phase4b/proxy_sensitivity.csv,r3_noPOLE_lr paired_diff
+-0.005,rung 3 minus POLE/POLD1 CI lower,reports/phase4b/proxy_sensitivity.csv,r3_noPOLE_lr paired_lo
+0.033,rung 3 minus POLE/POLD1 CI upper,reports/phase4b/proxy_sensitivity.csv,r3_noPOLE_lr paired_hi
+0.809,"auditor run: panel minus 24 MSI-prone genes and PTEN, PIK3R1, NF1 (not reproduced by me)",reports/audit_phase3_r2.md,"Extra (mine, not in the repo): 13-gene panel"
+0.741,"same, CI lower",reports/audit_phase3_r2.md,"Extra (mine, not in the repo): 13-gene panel"
+0.873,"same, CI upper",reports/audit_phase3_r2.md,"Extra (mine, not in the repo): 13-gene panel"
+0.630,first fixed config ABMIL,reports/phase3/image_baselines.csv,abmil auroc (point)
+0.547,first fixed config ABMIL CI lower,reports/phase3/image_baselines.csv,abmil auroc (lo)
+0.709,first fixed config ABMIL CI upper,reports/phase3/image_baselines.csv,abmil auroc (hi)
+0.500,dummy AUROC,reports/phase3/image_baselines.csv,dummy auroc
+0.706,ABMIL nested-tuned,reports/phase3_nested/image_baselines.csv,abmil auroc (point)
+0.629,ABMIL nested-tuned CI lower,reports/phase3_nested/image_baselines.csv,abmil auroc (lo)
+0.778,ABMIL nested-tuned CI upper,reports/phase3_nested/image_baselines.csv,abmil auroc (hi)
+0.800,tile-mean ResNet-50,reports/phase3/image_baselines.csv,tilemean auroc (point)
+0.734,tile-mean ResNet-50 CI lower,reports/phase3/image_baselines.csv,tilemean auroc (lo)
+0.860,tile-mean ResNet-50 CI upper,reports/phase3/image_baselines.csv,tilemean auroc (hi)
+0.803,tile-mean ResNet-50 resize,reports/phase3_encoders/encoders.csv,resnet50_resize auroc (point)
+0.739,tile-mean ResNet-50 resize CI lower,reports/phase3_encoders/encoders.csv,resnet50_resize auroc (lo)
+0.863,tile-mean ResNet-50 resize CI upper,reports/phase3_encoders/encoders.csv,resnet50_resize auroc (hi)
+0.886,Phikon tile-mean,reports/phase3_encoders/encoders.csv,phikon_center auroc (point)
+0.833,Phikon tile-mean CI lower,reports/phase3_encoders/encoders.csv,phikon_center auroc (lo)
+0.928,Phikon tile-mean CI upper,reports/phase3_encoders/encoders.csv,phikon_center auroc (hi)
++0.086,Phikon minus ResNet-50 primary (paired),reports/phase3_encoders/encoders.csv,phikon_center diff_vs_primary (point)
+0.038,Phikon minus ResNet-50 primary (paired) CI lower,reports/phase3_encoders/encoders.csv,phikon_center diff_vs_primary (lo)
+0.135,Phikon minus ResNet-50 primary (paired) CI upper,reports/phase3_encoders/encoders.csv,phikon_center diff_vs_primary (hi)
+0.699,ABMIL 5-seed mean,reports/phase3/abmil_extras.json,mean_sd[0]
+0.015,ABMIL 5-seed sd,reports/phase3/abmil_extras.json,mean_sd[1]
+0.682,ABMIL 5-seed min,reports/phase3/abmil_extras.json,min(abmil_5seed_auroc)
+0.718,ABMIL 5-seed max,reports/phase3/abmil_extras.json,max(abmil_5seed_auroc)
+0.687,"ABMIL 5-seed run, seed 0",reports/phase3/abmil_extras.json,abmil_5seed_auroc[0]
+0.680,ABMIL declared primary AUROC (fusion),reports/phase5_fusion/models.csv,abmil auroc
+-0.120,paired ABMIL minus tile-mean (declared config),reports/phase5_fusion/comparisons.csv,abmil vs tilemean diff (point)
+-0.185,paired ABMIL minus tile-mean (declared config) CI lower,reports/phase5_fusion/comparisons.csv,abmil vs tilemean diff (lo)
+-0.057,paired ABMIL minus tile-mean (declared config) CI upper,reports/phase5_fusion/comparisons.csv,abmil vs tilemean diff (hi)
+-0.094,paired ABMIL(nested-tuned) minus tile-mean,reports/phase3_nested/summary.json,abmil_minus_tilemean (point)
+-0.153,paired ABMIL(nested-tuned) minus tile-mean CI lower,reports/phase3_nested/summary.json,abmil_minus_tilemean (lo)
+-0.035,paired ABMIL(nested-tuned) minus tile-mean CI upper,reports/phase3_nested/summary.json,abmil_minus_tilemean (hi)
+0.793,tile-mean 5-seed mean,reports/phase3/image_extras.json,tilemean_5seed_mean_sd[0]
+0.008,tile-mean 5-seed sd,reports/phase3/image_extras.json,tilemean_5seed_mean_sd[1]
+0.800,tile-mean AUROC,reports/phase3/image_baselines.csv,tilemean auroc
+0.803,tile-mean resize AUROC,reports/phase3_encoders/encoders.csv,resnet50_resize auroc
+0.886,Phikon AUROC,reports/phase3_encoders/encoders.csv,phikon_center auroc
+0.630,ABMIL first config,reports/phase3/image_baselines.csv,abmil auroc
+0.706,ABMIL nested,reports/phase3_nested/image_baselines.csv,abmil auroc
+0.606,ABMIL LSO,reports/phase3/abmil_extras.json,abmil_leave_site_out[0]
+0.714,tile-mean LSO,reports/phase3/image_extras.json,tilemean_leave_site_out[0]
+0.901,rung 1,reports/phase3/image_extras.json,rung1_tile_split_auroc[0]
+0.718,rung 2,reports/phase3/image_extras.json,rung2_patient_split_tile_logistic_auroc[0]
+0.680,ABMIL all patients,reports/phase3/short_bag_sensitivity.json,abmil all[0]
+0.687,ABMIL excluding short bags,reports/phase3/short_bag_sensitivity.json,abmil excluding_short_bags[0]
+0.800,tile-mean all patients,reports/phase3/short_bag_sensitivity.json,tilemean all[0]
+0.808,tile-mean excluding short bags,reports/phase3/short_bag_sensitivity.json,tilemean excluding_short_bags[0]
+0.931,genomics all patients,reports/phase3/short_bag_sensitivity.json,gen all[0]
+0.929,genomics excluding short bags,reports/phase3/short_bag_sensitivity.json,gen excluding_short_bags[0]
+0.928,fusion all patients,reports/phase3/short_bag_sensitivity.json,fuse_abmil_gen all[0]
+0.927,fusion excluding short bags,reports/phase3/short_bag_sensitivity.json,fuse_abmil_gen excluding_short_bags[0]
+0.494,ABMIL per-site min (8 scored sites),reports/phase3/abmil_per_site_minpos3.csv,min auroc
+0.846,ABMIL per-site max,reports/phase3/abmil_per_site_minpos3.csv,max auroc
+0.931,ladder 3,reports/phase4/ladder.csv,r3_lr auroc (point)
+0.884,ladder 3 CI lower,reports/phase4/ladder.csv,r3_lr auroc (lo)
+0.969,ladder 3 CI upper,reports/phase4/ladder.csv,r3_lr auroc (hi)
+0.946,ladder 4,reports/phase4/ladder.csv,r4_lr auroc (point)
+0.890,ladder 4 CI lower,reports/phase4/ladder.csv,r4_lr auroc (lo)
+0.989,ladder 4 CI upper,reports/phase4/ladder.csv,r4_lr auroc (hi)
+0.941,ladder 5,reports/phase4/ladder.csv,r5_lr auroc (point)
+0.896,ladder 5 CI lower,reports/phase4/ladder.csv,r5_lr auroc (lo)
+0.975,ladder 5 CI upper,reports/phase4/ladder.csv,r5_lr auroc (hi)
+0.973,ladder 6,reports/phase4/ladder.csv,r6_lr auroc (point)
+0.942,ladder 6 CI lower,reports/phase4/ladder.csv,r6_lr auroc (lo)
+0.992,ladder 6 CI upper,reports/phase4/ladder.csv,r6_lr auroc (hi)
+0.945,ladder primary strict,reports/phase4/ladder.csv,primary_strict auroc (point)
+0.897,ladder primary strict CI lower,reports/phase4/ladder.csv,primary_strict auroc (lo)
+0.982,ladder primary strict CI upper,reports/phase4/ladder.csv,primary_strict auroc (hi)
+0.964,TMB alone AUROC,reports/phase4b/implicit_tmb.csv,TMB_log1p alone auroc_raw
++0.042,rung6 minus r3_lr LR,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs r3_lr diff/lo_unadj/hi_unadj (point)
+0.007,rung6 minus r3_lr LR CI lower,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs r3_lr diff/lo_unadj/hi_unadj (lo)
+0.086,rung6 minus r3_lr LR CI upper,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs r3_lr diff/lo_unadj/hi_unadj (hi)
++0.016,rung6 minus r3_enet enet,reports/phase4b/rung6_vs_rung3.csv,r6_enet vs r3_enet diff/lo_unadj/hi_unadj (point)
+-0.027,rung6 minus r3_enet enet CI lower,reports/phase4b/rung6_vs_rung3.csv,r6_enet vs r3_enet diff/lo_unadj/hi_unadj (lo)
+0.060,rung6 minus r3_enet enet CI upper,reports/phase4b/rung6_vs_rung3.csv,r6_enet vs r3_enet diff/lo_unadj/hi_unadj (hi)
++0.018,rung6 minus r3_hgb hgb,reports/phase4b/rung6_vs_rung3.csv,r6_hgb vs r3_hgb diff/lo_unadj/hi_unadj (point)
+-0.014,rung6 minus r3_hgb hgb CI lower,reports/phase4b/rung6_vs_rung3.csv,r6_hgb vs r3_hgb diff/lo_unadj/hi_unadj (lo)
+0.045,rung6 minus r3_hgb hgb CI upper,reports/phase4b/rung6_vs_rung3.csv,r6_hgb vs r3_hgb diff/lo_unadj/hi_unadj (hi)
++0.028,rung6 minus primary_strict LR vs primary strict,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs primary_strict diff/lo_unadj/hi_unadj (point)
+-0.003,rung6 minus primary_strict LR vs primary strict CI lower,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs primary_strict diff/lo_unadj/hi_unadj (lo)
+0.072,rung6 minus primary_strict LR vs primary strict CI upper,reports/phase4b/rung6_vs_rung3.csv,r6_lr vs primary_strict diff/lo_unadj/hi_unadj (hi)
+-0.002,"Bonferroni-width CI lower, r6_lr vs r3_lr",reports/phase4b/rung6_vs_rung3.csv,lo_bonf
+0.106,Bonferroni-width CI upper,reports/phase4b/rung6_vs_rung3.csv,hi_bonf
+0.039,Holm-adjusted p,reports/phase4b/rung6_vs_rung3.csv,p_holm
+0.435,Spearman r3 vs log TMB all,reports/phase4b/implicit_tmb.csv,r3_lr spearman_all
+0.146,Spearman r3 MSS,reports/phase4b/implicit_tmb.csv,r3_lr spearman_MSS
+0.512,Spearman r4 all,reports/phase4b/implicit_tmb.csv,r4_lr spearman_all
+0.262,Spearman r4 MSS,reports/phase4b/implicit_tmb.csv,r4_lr spearman_MSS
+0.623,r3 residualised on TMB,reports/phase4b/implicit_tmb.csv,r3_lr auroc_resid_on_TMB (point)
+0.519,r3 residualised on TMB CI lower,reports/phase4b/implicit_tmb.csv,r3_lr auroc_resid_on_TMB (lo)
+0.718,r3 residualised on TMB CI upper,reports/phase4b/implicit_tmb.csv,r3_lr auroc_resid_on_TMB (hi)
+0.814,r4 residualised on TMB,reports/phase4b/implicit_tmb.csv,r4_lr auroc_resid_on_TMB (point)
+0.735,r4 residualised on TMB CI lower,reports/phase4b/implicit_tmb.csv,r4_lr auroc_resid_on_TMB (lo)
+0.885,r4 residualised on TMB CI upper,reports/phase4b/implicit_tmb.csv,r4_lr auroc_resid_on_TMB (hi)
+0.81,POLE case study mean r3 score,reports/phase4b/summary.json,pole.in_domain.mss_mean_r3
+0.45,POLE case study mean r3 score,reports/phase4b/summary.json,pole.out_of_domain.mss_mean_r3
+0.28,POLE case study mean r3 score,reports/phase4b/summary.json,pole.other_mss_no_pole.mean_r3
+0.85,POLE case study mean r3 score,reports/phase4b/summary.json,pole.in_domain.mss_mean_r3_noPOLE
+28,POLE case study count,reports/phase4b/summary.json,pole.n_patients_pole_mutant
+9,POLE case study count,reports/phase4b/summary.json,pole.in_domain.n
+2,POLE case study count,reports/phase4b/summary.json,pole.in_domain.n_msih
+7,POLE case study count,reports/phase4b/summary.json,pole.in_domain.n_mss
+348,POLE case study count,reports/phase4b/summary.json,pole.other_mss_no_pole.n
+268,POLE exonuclease domain residue start (rule text),reports/phase4b/summary.json,pole.rule
+471,POLE exonuclease domain residue end (rule text),reports/phase4b/summary.json,pole.rule
+0.942,rung 3 per-site mean AUROC over 8 sites,reports/phase4b/summary.json,per_site_summary.r3_lr.mean_auroc
+0.821,rung 3 per-site min,reports/phase4b/summary.json,per_site_summary.r3_lr.min_auroc
+8,sites summarised (>=3 positives),reports/phase4b/summary.json,per_site_summary.r3_lr.sites_summarised
+34,total TSS sites,reports/phase4b/summary.json,per_site_summary.r3_lr.sites_total
+0.680,fusion table ABMIL,reports/phase5_fusion/models.csv,abmil auroc (point)
+0.600,fusion table ABMIL CI lower,reports/phase5_fusion/models.csv,abmil auroc (lo)
+0.758,fusion table ABMIL CI upper,reports/phase5_fusion/models.csv,abmil auroc (hi)
+0.352,AUPRC ABMIL,reports/phase5_fusion/models.csv,abmil auprc
+0.349,sens@90 ABMIL,reports/phase5_fusion/models.csv,abmil sens90
+0.931,fusion table genomics,reports/phase5_fusion/models.csv,gen auroc (point)
+0.884,fusion table genomics CI lower,reports/phase5_fusion/models.csv,gen auroc (lo)
+0.969,fusion table genomics CI upper,reports/phase5_fusion/models.csv,gen auroc (hi)
+0.744,AUPRC genomics,reports/phase5_fusion/models.csv,gen auprc
+0.905,sens@90 genomics,reports/phase5_fusion/models.csv,gen sens90
+0.928,fusion table fusion ABMIL+gen,reports/phase5_fusion/models.csv,fuse_abmil_gen auroc (point)
+0.875,fusion table fusion ABMIL+gen CI lower,reports/phase5_fusion/models.csv,fuse_abmil_gen auroc (lo)
+0.971,fusion table fusion ABMIL+gen CI upper,reports/phase5_fusion/models.csv,fuse_abmil_gen auroc (hi)
+0.759,AUPRC fusion ABMIL+gen,reports/phase5_fusion/models.csv,fuse_abmil_gen auprc
+0.905,sens@90 fusion ABMIL+gen,reports/phase5_fusion/models.csv,fuse_abmil_gen sens90
+0.800,fusion table tile-mean,reports/phase5_fusion/models.csv,tilemean auroc (point)
+0.734,fusion table tile-mean CI lower,reports/phase5_fusion/models.csv,tilemean auroc (lo)
+0.860,fusion table tile-mean CI upper,reports/phase5_fusion/models.csv,tilemean auroc (hi)
+0.454,AUPRC tile-mean,reports/phase5_fusion/models.csv,tilemean auprc
+0.540,sens@90 tile-mean,reports/phase5_fusion/models.csv,tilemean sens90
+0.938,fusion table fusion tile-mean+gen,reports/phase5_fusion/models.csv,fuse_tm_gen auroc (point)
+0.892,fusion table fusion tile-mean+gen CI lower,reports/phase5_fusion/models.csv,fuse_tm_gen auroc (lo)
+0.974,fusion table fusion tile-mean+gen CI upper,reports/phase5_fusion/models.csv,fuse_tm_gen auroc (hi)
+0.773,AUPRC fusion tile-mean+gen,reports/phase5_fusion/models.csv,fuse_tm_gen auprc
+0.889,sens@90 fusion tile-mean+gen,reports/phase5_fusion/models.csv,fuse_tm_gen sens90
+0.886,fusion table Phikon,reports/phase5_fusion/models.csv,phikon_tm auroc (point)
+0.833,fusion table Phikon CI lower,reports/phase5_fusion/models.csv,phikon_tm auroc (lo)
+0.928,fusion table Phikon CI upper,reports/phase5_fusion/models.csv,phikon_tm auroc (hi)
+0.672,AUPRC Phikon,reports/phase5_fusion/models.csv,phikon_tm auprc
+0.683,sens@90 Phikon,reports/phase5_fusion/models.csv,phikon_tm sens90
+0.950,fusion table fusion Phikon+gen,reports/phase5_fusion/models.csv,fuse_phikon_gen auroc (point)
+0.909,fusion table fusion Phikon+gen CI lower,reports/phase5_fusion/models.csv,fuse_phikon_gen auroc (lo)
+0.978,fusion table fusion Phikon+gen CI upper,reports/phase5_fusion/models.csv,fuse_phikon_gen auroc (hi)
+0.806,AUPRC fusion Phikon+gen,reports/phase5_fusion/models.csv,fuse_phikon_gen auprc
+0.921,sens@90 fusion Phikon+gen,reports/phase5_fusion/models.csv,fuse_phikon_gen sens90
++0.248,fusion minus ABMIL,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs abmil (point)
+0.172,fusion minus ABMIL CI lower,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs abmil (lo)
+0.328,fusion minus ABMIL CI upper,reports/phase5_fusion/comparisons.csv,fuse_abmil_gen vs abmil (hi)
++0.007,tile-mean fusion minus genomics,reports/phase5_fusion/comparisons.csv,fuse_tm_gen vs gen (point)
+-0.021,tile-mean fusion minus genomics CI lower,reports/phase5_fusion/comparisons.csv,fuse_tm_gen vs gen (lo)
+0.036,tile-mean fusion minus genomics CI upper,reports/phase5_fusion/comparisons.csv,fuse_tm_gen vs gen (hi)
++0.019,Phikon fusion minus genomics,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs gen (point)
+-0.011,Phikon fusion minus genomics CI lower,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs gen (lo)
+0.054,Phikon fusion minus genomics CI upper,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs gen (hi)
++0.064,Phikon fusion minus Phikon,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs phikon_tm (point)
+0.032,Phikon fusion minus Phikon CI lower,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs phikon_tm (lo)
+0.100,Phikon fusion minus Phikon CI upper,reports/phase5_fusion/comparisons.csv,fuse_phikon_gen vs phikon_tm (hi)
+1.325,mean stacker genomics coefficient,reports/phase5_fusion/stack_coef_summary.csv,fuse_abmil_gen coef_gen mean
+0.240,mean stacker ABMIL coefficient,reports/phase5_fusion/stack_coef_summary.csv,fuse_abmil_gen coef_abmil mean
+-0.078,attention k=2,reports/phase6_explain/faithfulness.csv,att k=2 rand_minus_top (point)
+-0.133,attention k=2 CI lower,reports/phase6_explain/faithfulness.csv,att k=2 rand_minus_top (lo)
+-0.029,attention k=2 CI upper,reports/phase6_explain/faithfulness.csv,att k=2 rand_minus_top (hi)
++0.025,IG signed k=2,reports/phase6_explain/faithfulness.csv,ig_pos k=2 rand_minus_top (point)
+0.004,IG signed k=2 CI lower,reports/phase6_explain/faithfulness.csv,ig_pos k=2 rand_minus_top (lo)
+0.050,IG signed k=2 CI upper,reports/phase6_explain/faithfulness.csv,ig_pos k=2 rand_minus_top (hi)
+-0.046,attention k=4,reports/phase6_explain/faithfulness.csv,att k=4 rand_minus_top (point)
+-0.103,attention k=4 CI lower,reports/phase6_explain/faithfulness.csv,att k=4 rand_minus_top (lo)
+0.007,attention k=4 CI upper,reports/phase6_explain/faithfulness.csv,att k=4 rand_minus_top (hi)
++0.039,IG signed k=4,reports/phase6_explain/faithfulness.csv,ig_pos k=4 rand_minus_top (point)
+0.012,IG signed k=4 CI lower,reports/phase6_explain/faithfulness.csv,ig_pos k=4 rand_minus_top (lo)
+0.070,IG signed k=4 CI upper,reports/phase6_explain/faithfulness.csv,ig_pos k=4 rand_minus_top (hi)
++0.031,attention k=8,reports/phase6_explain/faithfulness.csv,att k=8 rand_minus_top (point)
+-0.031,attention k=8 CI lower,reports/phase6_explain/faithfulness.csv,att k=8 rand_minus_top (lo)
+0.090,attention k=8 CI upper,reports/phase6_explain/faithfulness.csv,att k=8 rand_minus_top (hi)
++0.074,IG signed k=8,reports/phase6_explain/faithfulness.csv,ig_pos k=8 rand_minus_top (point)
+0.033,IG signed k=8 CI lower,reports/phase6_explain/faithfulness.csv,ig_pos k=8 rand_minus_top (lo)
+0.121,IG signed k=8 CI upper,reports/phase6_explain/faithfulness.csv,ig_pos k=8 rand_minus_top (hi)
+0.771,AUROC after deleting top-2 attended tiles,reports/phase6_explain/faithfulness.csv,att k=2 auroc_topk_deleted
+0.296,"attention mean rank correlation, all layers randomised",reports/phase6_explain/randomisation.csv,level 4 att mean_rho
+0.045,"IG mean rho, all randomised",reports/phase6_explain/randomisation.csv,level 4 ig mean_rho
+-0.015,"gradient mean rho, all randomised",reports/phase6_explain/randomisation.csv,level 4 grad mean_rho
+1.0,attention rank correlation at the output-only step (trivial),reports/phase6_explain/randomisation.csv,level 1 att mean_rho = 1.0
+0.947,AUROC dropping in-fold top-5 features,reports/phase6_explain/genomic_feature_removal.csv,drop_top5_infold auroc
++0.016,drop top5 minus full,reports/phase6_explain/genomic_feature_removal.csv,drop_top5_infold minus full (point)
+-0.022,drop top5 minus full CI lower,reports/phase6_explain/genomic_feature_removal.csv,drop_top5_infold minus full (lo)
+0.060,drop top5 minus full CI upper,reports/phase6_explain/genomic_feature_removal.csv,drop_top5_infold minus full (hi)
+0.128,partial Spearman CD8A,reports/phase6_explain/immune_link.csv,CD8A partial_rho_label_resid (point)
+0.026,partial Spearman CD8A CI lower,reports/phase6_explain/immune_link.csv,CD8A partial_rho_label_resid (lo)
+0.224,partial Spearman CD8A CI upper,reports/phase6_explain/immune_link.csv,CD8A partial_rho_label_resid (hi)
+0.186,partial Spearman CD274,reports/phase6_explain/immune_link.csv,CD274 partial_rho_label_resid (point)
+0.095,partial Spearman CD274 CI lower,reports/phase6_explain/immune_link.csv,CD274 partial_rho_label_resid (lo)
+0.278,partial Spearman CD274 CI upper,reports/phase6_explain/immune_link.csv,CD274 partial_rho_label_resid (hi)
+0.177,partial Spearman PDCD1,reports/phase6_explain/immune_link.csv,PDCD1 partial_rho_label_resid (point)
+0.085,partial Spearman PDCD1 CI lower,reports/phase6_explain/immune_link.csv,PDCD1 partial_rho_label_resid (lo)
+0.270,partial Spearman PDCD1 CI upper,reports/phase6_explain/immune_link.csv,PDCD1 partial_rho_label_resid (hi)
+0.058,partial Spearman GZMB,reports/phase6_explain/immune_link.csv,GZMB partial_rho_label_resid (point)
+-0.037,partial Spearman GZMB CI lower,reports/phase6_explain/immune_link.csv,GZMB partial_rho_label_resid (lo)
+0.149,partial Spearman GZMB CI upper,reports/phase6_explain/immune_link.csv,GZMB partial_rho_label_resid (hi)
+0.905,sens@90 remaining repeat_variance referred 0.0,reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.0 sens90_remaining
+0.905,sens@90 remaining attention_entropy referred 0.0,reports/phase5_fusion/triage_risk_coverage.csv,attention_entropy 0.0 sens90_remaining
+0.905,sens@90 remaining combined_rank referred 0.0,reports/phase5_fusion/triage_risk_coverage.csv,combined_rank 0.0 sens90_remaining
+0.905,random referral 0.0,reports/phase5_fusion/triage_risk_coverage.csv,random 0.0 sens90_remaining
+0.913,sens@90 remaining repeat_variance referred 0.2,reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.2 sens90_remaining
+0.891,sens@90 remaining attention_entropy referred 0.2,reports/phase5_fusion/triage_risk_coverage.csv,attention_entropy 0.2 sens90_remaining
+0.911,sens@90 remaining combined_rank referred 0.2,reports/phase5_fusion/triage_risk_coverage.csv,combined_rank 0.2 sens90_remaining
+0.904,random referral 0.2,reports/phase5_fusion/triage_risk_coverage.csv,random 0.2 sens90_remaining
+0.852,sens@90 remaining repeat_variance referred 0.5,reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.5 sens90_remaining
+0.923,sens@90 remaining attention_entropy referred 0.5,reports/phase5_fusion/triage_risk_coverage.csv,attention_entropy 0.5 sens90_remaining
+0.840,sens@90 remaining combined_rank referred 0.5,reports/phase5_fusion/triage_risk_coverage.csv,combined_rank 0.5 sens90_remaining
+0.897,random referral 0.5,reports/phase5_fusion/triage_risk_coverage.csv,random 0.5 sens90_remaining
+423,"remaining patients, referred 0.0",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.0 n_remaining
+63,"remaining MSI-H, referred 0.0",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.0 pos_remaining
+338,"remaining patients, referred 0.2",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.2 n_remaining
+46,"remaining MSI-H, referred 0.2",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.2 pos_remaining
+211,"remaining patients, referred 0.5",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.5 n_remaining
+27,"remaining MSI-H, referred 0.5",reports/phase5_fusion/triage_risk_coverage.csv,repeat_variance 0.5 pos_remaining
+0.2,referred fraction,reports/phase5_fusion/triage_risk_coverage.csv,referred_frac
+0.5,referred fraction,reports/phase5_fusion/triage_risk_coverage.csv,referred_frac
+0,referred fraction (none referred),reports/phase5_fusion/triage_risk_coverage.csv,referred_frac
+0.901,Cohen kappa image label vs MANTIS > 0.4,reports/data_u3_u4.md,U3/U4 section
+0.968,zip-MSIH recall of independent MSI-H,reports/data_u3_u4.md,U3/U4 section
+0.870,precision,reports/data_u3_u4.md,U3/U4 section
+0.800,test-split precision,reports/data_u3_u4.md,U3/U4 section
+0.85,plan precision threshold (test split noted below it),reports/data_u3_u4.md,U3/U4 section
+0.933,MSIsensor >= 10 kappa,reports/data_u3_u4.md,U3/U4 section
+0.4,MANTIS threshold (unverified),reports/data_u3_u4.md,U3/U4 section
+11,disagreements listed,reports/data_u3_u4.md,U3/U4 section
+40,U4 threshold of MSI-H patients,reports/data_u3_u4.md,U3/U4 section
+34,TSS codes,reports/data_u3_u4.md,U3/U4 section
+0.35,MANTIS score floor (0.33-0.35 in file),reports/data_u3_u4.md,U3/U4 section
+0.5,upper end of stable threshold range,reports/data_u3_u4.md,U3/U4 section
+423,patients (chosen_N.md/data_u3_u4.md),reports/phase1/chosen_N.md,chosen_N.md
+24,fixed N,reports/phase1/chosen_N.md,chosen_N.md
+90,percent of train non-MSIH with N real tiles,reports/phase1/chosen_N.md,chosen_N.md
+0.470,raw tile-count corr with label,reports/phase1/chosen_N.md,chosen_N.md
+0.728,raw corr with split,reports/phase1/chosen_N.md,chosen_N.md
+0.038,bag-size corr with label after subsampling,reports/phase1/chosen_N.md,chosen_N.md
+0.042,bag-size corr with split,reports/phase1/chosen_N.md,chosen_N.md
+40.9,train non-MSIH mean tiles,reports/phase1/chosen_N.md,chosen_N.md
+232.8,train MSIH mean tiles,reports/phase1/chosen_N.md,chosen_N.md
+281,training patients,reports/data_u3_u4.md,U4 split table
+42,training MSI-H,reports/data_u3_u4.md,U4 split table
+142,test patients,reports/data_u3_u4.md,U4 split table
+21,test MSI-H,reports/data_u3_u4.md,U4 split table
+63,MSI-H patients,reports/data_u3_u4.md,U4 split table
+360,MSS patients,reports/data_u3_u4.md,U4 split table
+"51,918",tiles in cache,reports/phase3_encoders/README.md,"Extraction: 423 patients, 51,918 tiles"
+512,tile size px (PLAN.md Data),PLAN.md,Images
+0.5,um per pixel (PLAN.md Data),PLAN.md,Images
+224,centre crop px (PLAN.md Image branch),PLAN.md,Image branch
+2048,ResNet-50 feature dim,reports/phase3_encoders/encoders.csv,dim
+768,Phikon feature dim,reports/phase3_encoders/encoders.csv,dim
+3832231,Zenodo record id,PLAN.md,Data
+4.0,CC BY 4.0 licence version (task brief; PLAN.md lists CC BY 4.0 for Zenodo records),README.md (existing),Data attribution line
+0.77,Kather 2019 literature context,PLAN.md,Baselines always reported [R]
+0.90,IDaRS literature context,PLAN.md,Baselines always reported [R]
+0.67,plan window lower,PLAN.md,Phase 2 checklist
+0.87,plan window upper,PLAN.md,Phase 2 checklist
+0.05,plan: gain below ~0.05 undetectable,PLAN.md,Expected power
+65,about 65 MSI-H expected,PLAN.md,Expected power
+13,about 13 MSI-H per fold,PLAN.md,Splitting and evaluation
+0,section 0 reference,PLAN.md,section 0
+3,CV repeats,reports/phase1/README.md,5 folds x 3 repeats
+5,CV folds / seeds,reports/phase1/README.md,5 folds x 3 repeats
+2000,bootstrap resamples,src/msi/eval/bootstrap.py,boot_ci n_boot default
+25,ABMIL epochs,reports/phase3/README.md,declared primary config
+1e-2,ABMIL weight decay,reports/phase3/README.md,declared primary config
+32,ABMIL hidden size,reports/phase3/README.md,declared primary config
+0.5,ABMIL dropout,reports/phase3/README.md,declared primary config
+2e-4,ABMIL lr,reports/phase3/README.md,declared primary config
+40,first config epochs,reports/phase3/README.md,first fixed config
+1e-3,first config weight decay,reports/phase3/README.md,first fixed config
+30,minutes before status mislabel was reverted,PLAN.md,Disclosure (2026-12-04)
+1000,ABMIL fold seed = 1000*repeat+fold,reports/phase5_fusion/README.md,seed 1000*repeat+fold
+0.1,stacker C,reports/phase5_fusion/README.md,C=0.1
+15,outer folds (5 x 3),reports/phase5_fusion/stack_coef_summary.csv,15 outer folds per README
+13,sites in fusion per-site table,reports/phase5_fusion/summary.json,n_evaluable_sites
+5,of the 13 fusion sites have <3 positives,reports/phase5_fusion/README.md,header note
+3,minimum positives per scored site,reports/phase3/README.md,Per-site tables
+24,short bags (<24 tiles) / MSI-prone genes / N,reports/phase3/short_bag_sensitivity.json,n_short
+23,short-bag patients that are MSS,reports/phase3/README.md,Short bags
+399,patients after excluding short bags,reports/phase3/short_bag_sensitivity.json,n_kept
+62,MSI-H after excluding short bags,reports/phase3/short_bag_sensitivity.json,n_pos_kept
+16,canonical genes remaining,reports/phase4b/README.md,section 2
+40,mutation features in rung 3,reports/phase6_explain/README.md,Genomic explanation
+500,rung 4 selected genes (variance top-500),reports/phase4b/proxy_sensitivity.csv,variant (b) variance top-500
+6,comparisons in the rung 6 family,reports/phase4b/rung6_vs_rung3.csv,m
+50,mutants killed in audit round 2,reports/audit_phase1_r2.md,Mutation testing
+70,valid mutants in audit round 2,reports/audit_phase1_r2.md,Mutation testing
+290,legitimate gene symbols flagged by guard,reports/data_u3_u4.md,Forbidden-feature check
+0.0078,max abs difference between re-extracted and stored features,reports/audit_phase2_3.md,Phase 2 checklist item 5
+200,random referral draws,reports/phase5_fusion/README.md,Triage
+90,spec threshold for sens@90 (%),reports/phase5_fusion/README.md,Triage
+2,"top-k deletion k values 2,4,8 (k)",reports/phase6_explain/faithfulness.csv,k
+4,top-k k,reports/phase6_explain/faithfulness.csv,k
+8,top-k k,reports/phase6_explain/faithfulness.csv,k
+95,confidence level (%),src/msi/eval/bootstrap.py,alpha=0.05
+3b,rung label,reports/figures/ladder_table.csv,rung
+4b,rung label,reports/figures/ladder_table.csv,rung
+1,rung 1 / single-seed label,reports/figures/ladder_table.csv,rung
+5,minutes: Phikon extraction (~5),reports/phase3_encoders/README.md,Runtime
+6,minutes: ResNet-50 resize extraction (~6),reports/phase3_encoders/README.md,Runtime
+25,seconds: encoder benchmark (~25 s),reports/phase3_encoders/README.md,Runtime
+4050,GPU model RTX 4050,reports/phase3_encoders/README.md,Runtime
+1,U1 identifier (unknown 1),PLAN.md,section 2 table
+2,U2 identifier,PLAN.md,section 2 table
+3,U3 identifier,PLAN.md,section 2 table
+4,U4 identifier,PLAN.md,section 2 table
+2018,cBioPortal study id suffix,reports/data_u3_u4.md,Tables downloaded
+12,characters in TCGA patient barcode,reports/data_u3_u4.md,U1 / PLAN.md Genomics
+10,MSIsensor >= 10 threshold,reports/data_u3_u4.md,Sensitivity bullet
+9,of the 11 disagreements are zip nonMSIH near threshold,reports/data_u3_u4.md,11 disagreements
+1,MSI-H among the 24 short-bag patients,reports/phase1/chosen_N.md,"('train', 1): 1"
+50,ResNet-50 name,reports/phase3/README.md,ResNet-50
+16,float16 / ViT-B/16 name,reports/phase3_encoders/README.md,ViT-B/16
+0.93,rounded strict genomics AUROC (0.931),reports/phase5_fusion/models.csv,gen auroc
+256,sha256 hash algorithm name,reports/phase1/README.md,manifest.json
+2.0,Apache-2.0 licence for timm resnet50.a1_in1k,PLAN.md,Encoders
+2019,Kather 2019 citation year,PLAN.md,Baselines always reported
+5,audit_phase4_5 file name identifier,reports/,audit_phase4_5.md (not yet existing)
+2.15.0,torch version pinned in lockfile,requirements.lock.txt,torch==
+0.29.2,torchvision version pinned in lockfile,requirements.lock.txt,torchvision==
+2.14.1,torch version recorded as used for extraction (cu126 build),.planning/STATUS.md,Update 2026-12-04 (Phase 2/3 image-only)
+126,CUDA 12.6 wheel tag,.planning/STATUS.md,torch 2.14.1+cu126
+0.21,gradient mean rho at randomisation level 1,reports/phase6_explain/randomisation.csv,gradient level 1 (per audit_phase4_5 F6)

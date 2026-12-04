@@ -1,0 +1,207 @@
+# MSI-H versus MSS colorectal cancer from H&E tiles and genomics: how much of the performance is signal, and how much is leakage?
+
+DRAFT. Research code on public, de-identified data. Not for clinical use.
+
+## Abstract
+
+I asked whether histology tiles, tumour genomics, or both predict microsatellite-instability-high (MSI-H) versus microsatellite-stable (MSS) status in TCGA colorectal cancer, and how much of the apparent performance is leakage or proxy signal. The cohort is 423 patients with only 63 MSI-H, so every interval below is wide.
+
+Main findings. (1) Strict genomics (no direct label-defining features; still proxy-bearing) reaches an out-of-fold patient-level AUROC of 0.931 [0.884, 0.969]. (2) Late fusion of the image model with strict genomics is a null result against genomics alone: the paired difference is -0.003 [-0.023, 0.016]. (3) The image-only model is weak (0.680 [0.600, 0.758], a number that is optimistic by selection) and does not generalise across tissue source sites: with whole sites held out it falls to 0.606 [0.525, 0.690]. (4) The attention explanations fail the faithfulness test; I make no explanatory claim from attention. (5) The leakage ladder shows large inflation: a tile-level random split scores 0.901 against 0.718 at patient level, and removing 24 MSI-prone genes from the "strict" mutation panel drops it from 0.931 to 0.844, so the strict numbers still carry hypermutation and MSI proxy signal. External validation on CPTAC was not done, and all data come from TCGA.
+
+## Background and question
+
+MSI-H tumours (mismatch-repair deficient) are clinically relevant, and several published models predict MSI status from H&E slides. Two things inflate such results. The first is leakage between training and test data: tiles from the same patient on both sides of a split, or site and stain artefacts that correlate with the label. The second is proxy features: anything that is a downstream consequence of the label, such as tumour mutation burden (TMB), mismatch-repair gene alterations, or a hypermutation signature in expression. This project uses a single cohort to measure both effects explicitly.
+
+The pre-registered primary comparison (PLAN.md section 0) is image-only attention MIL against late fusion with strict genomics, on the identical cohort, with a paired bootstrap over patients. The plan anticipated that, with about 65 MSI-H patients, a fusion gain below about 0.05 AUROC would be undetectable. Secondary and exploratory analyses are labelled as such: the leakage ladder, an encoder benchmark, a POLE case study, an immune-gene link, uncertainty-aware triage and the explanation tests. The literature context numbers from PLAN.md are 0.77 for Kather 2019 and 0.90 for IDaRS; both come from a secondary report and I have not checked them against the papers.
+
+## Data and labels
+
+Images. Zenodo record 3832231: pre-extracted H&E tiles of 512 px at 0.5 um/px, Macenko-normalised, labelled MSI-H versus non-MSI-H (MSI-L is grouped with MSS). The official split has 281 training patients (42 MSI-H) and 142 test patients (21 MSI-H), 423 in total with 63 MSI-H and 360 MSS. The official training set was class-balanced by undersampling tiles and the test set was not. The 423 patients carry 51,918 tiles.
+
+Genomics. cBioPortal study `coadread_tcga_pan_can_atlas_2018`: somatic mutations, mRNA (RSEM) and discrete copy number. All 423 image patients have all three modalities, so the overlap cohort equals the image cohort (U4). Mutations came from the cBioPortal API because the datahub file was missing on the server; the downloads were not re-run end to end from the script.
+
+The plan's four data unknowns were resolved as follows (reports/data_u3_u4.md, reports/phase1).
+
+| ID | Question | Result |
+|---|---|---|
+| U1 | Do tile filenames carry TCGA patient barcodes? | Yes, the 12-character TCGA barcode. |
+| U2 | Are tile coordinates present? | Yes, in the filenames as `_(x,y).jpg`. |
+| U3 | Does the image label agree with an independent TCGA annotation? | Cohen's kappa 0.901 against MANTIS > 0.4; MSI-H recall 0.968, precision 0.870. |
+| U4 | Enough image and genomics overlap? | All 423 patients, 63 MSI-H, above the plan's threshold of 40. |
+
+Three caveats on U3. The MANTIS threshold of 0.4 is from my background knowledge and is unverified against a source. The score has a floor near 0.35 and kappa is stable only for thresholds around 0.4 to 0.5; MSIsensor at a threshold of 10 gives a kappa of 0.933 and is the more robust independent label. And the agreement is not independent evidence: the image labels very likely derive from the same TCGA MSI calls, so it shows consistent label transcription rather than independent biology. There were 11 disagreements, 9 of them image-non-MSI-H patients with MANTIS near the threshold. On the test split the precision was 0.800, below the plan's 0.85, on only 21 MSI-H patients.
+
+Bag-size confound. Raw tile counts track the label (correlation 0.470 with label, 0.728 with split) because of the undersampling: training non-MSI-H patients have a mean of 40.9 tiles, training MSI-H patients 232.8. Every analysis therefore uses a fixed bag size, below.
+
+## Methods
+
+Splits. All official training and test patients are pooled. The primary evaluation is repeated patient-level cross-validation, 5 folds by 3 repeats, stratified by label and tissue source site (TSS). Out-of-fold scores are averaged over the 3 repeats to one score per patient, and 95% confidence intervals come from bootstrapping patients (2000 resamples; paired for comparisons). These intervals do not include fold-resampling variance. The official test split is not used as an independent test, since it is a subset of the pooled data. A second scheme holds out whole TSS groups (leave-site-out, 5 folds). The harness asserts that no patient is in two folds. All selection, scaling, imputation and stacking happen inside the training fold. All genomics models share one fold seed.
+
+Fixed-size bags. Every patient is subsampled to the same N = 24 tiles (seeded) for every aggregator. N is the largest candidate for which at least 90% of training non-MSI-H patients have N real tiles, a rule fixed before any result. 24 patients have fewer than 24 tiles (23 MSS, 1 MSI-H) and are padded by resampling with replacement; none is dropped. After subsampling to min(n_tiles, 24), the correlation of bag size with label is 0.038 and with split 0.042; after padding every bag has size 24, so the correlation is zero by construction.
+
+Encoders. The primary encoder is ResNet-50 (timm `resnet50.a1_in1k`, 2048-d), applied to the centre 224 px crop at native resolution, features cached as float16. Secondary comparisons, never used to choose the primary: the same ResNet-50 on the whole tile resized to 224, and `owkin/phikon` (ViT-B/16, 768-d).
+
+Image aggregators. Tile-mean logistic regression (standardise, mean-pool, L2 logistic) is the Kather-style baseline. Gated attention MIL (ABMIL) on cached features is the pre-registered primary aggregator. The ABMIL hyperparameters were not pre-registered (see Limitations): the declared configuration is 25 epochs, weight decay 1e-2, hidden size 32, dropout 0.5, learning rate 2e-4, no early stopping.
+
+Genomics ladder. Each rung is evaluated on identical folds, with each rung's feature list written to a file and checked against the exclusion list by an automated guard.
+
+| Rung | Features |
+|---|---|
+| 1 | Image, tile-level random split (deliberately wrong) |
+| 2 | Image, patient-level split (tile logistic) |
+| 3 | Strict mutation panel: 40 curated driver-gene indicators; excludes MLH1, MSH2, MSH6, PMS2, TMB or any mutation count, MANTIS, MSIsensor, indel counts, MLH1 methylation, BRAF |
+| 4 | Strict expression: top 500 genes selected inside each fold by variance, same exclusions |
+| 5 | Rung 3 plus BRAF |
+| 6 | Forbidden control: TMB and MMR genes added on purpose |
+
+Models are L2 logistic regression first, then elastic net and gradient boosting as robustness checks. I call rungs 3 and 4 "strict (no direct label-defining features; still proxy-bearing)", because expression, copy number and mutations in passenger-prone genes can still proxy mismatch-repair deficiency. The "primary strict" model chooses between rungs 3 and 4 by inner cross-validation; the strict genomics model used in fusion is the rung 3 logistic panel, fixed before any fusion result.
+
+Nested late fusion. In each outer fold, inner 3-fold out-of-fold scores are produced on outer-training patients only. A logistic stacker (standardise, L2 with C = 0.1) on the two logit inputs is fitted on those inner scores, base models are refitted on the whole outer-training set, and the stacker is applied to the outer test patients. The primary comparison, fusion against image-only ABMIL, and the more informative comparison, fusion against genomics alone, use the same 423 patients.
+
+Explanation tests (exploratory). Faithfulness: delete the top-k attended tiles (k = 2, 4, 8) and compare the AUROC drop with deleting k random tiles (5 seeds). The criterion is a paired-bootstrap lower bound above zero for the difference (random-deletion AUROC minus top-k-deletion AUROC) at each k. The principle was fixed in PLAN.md; the k values, the all-k rule and the 5-seed mean were set in the script committed together with the results, so they are not strictly pre-registered. Integrated gradients (IG) and plain gradients get the same test; five attribution variants were tried without multiplicity correction. Model randomisation follows Adebayo et al.: layers are randomised cascading from the output, and the per-bag rank correlation with the trained explanation is reported. Genomic explanation uses coefficients and SHAP of a refit rung 3 model plus a feature-removal check with the top 5 features chosen inside each training fold. The immune link correlates the out-of-fold ABMIL score with CD8A, GZMB, CD274 and PDCD1 expression after residualising on the MSI label. Explanations of each patient come only from models that did not see that patient.
+
+## Results
+
+### Image-only
+
+All numbers are patient-level out-of-fold AUROC with 95% bootstrap CI, 423 patients, 63 MSI-H.
+
+| Model | AUROC [95% CI] | Status |
+|---|---|---|
+| Dummy (prevalence) | 0.500 | baseline |
+| ABMIL, first fixed config (40 epochs, weight decay 1e-3) | 0.630 [0.547, 0.709] | first run |
+| ABMIL, nested-tuned grid | 0.706 [0.629, 0.778] | optimistic: grid designed after seeing outer-fold results |
+| ABMIL, declared primary config | 0.680 [0.600, 0.758] | primary; used in fusion and explanations |
+| Tile-mean logistic, ResNet-50 | 0.800 [0.734, 0.860] | secondary |
+| Tile-mean logistic, ResNet-50 resize | 0.803 [0.739, 0.863] | secondary ablation |
+| Tile-mean logistic, Phikon | 0.886 [0.833, 0.928] | secondary, exploratory |
+
+The ABMIL numbers are not four independent results. Over 5 CV seeds the declared config gives a mean of 0.699 (sd 0.015, range 0.682 to 0.718); seed 0 of that run is 0.687 rather than 0.680 because the model-seed schedule differs. ABMIL is worse than the simple baseline: the paired ABMIL minus tile-mean difference is -0.120 [-0.185, -0.057] for the declared config and -0.094 [-0.153, -0.035] for the nested-tuned ABMIL. I report this as a negative result: with 63 positives, attention MIL overfits. The tile-mean figure of 0.800 is the best of 5 split seeds (mean 0.793, sd 0.008), and it sits inside the plan's 0.67 to 0.87 window around the 0.77 literature context value. Phikon improves on ResNet-50 by +0.086 [0.038, 0.135] (single seed, one aggregator, no multiplicity correction), but Phikon was pre-trained on TCGA slides, so some of that gain may reflect exposure to this cohort and does not show generalisation.
+
+Site shift. With whole tissue source sites held out, ABMIL falls to 0.606 [0.525, 0.690], near chance at the lower bound, and tile-mean to 0.714 [0.640, 0.787]. Per-site AUROCs exist for only 8 of 34 sites once sites with fewer than 3 positives are excluded; ABMIL ranges from 0.494 to 0.846 across them. These are anecdotal.
+
+Short bags. Excluding the 24 padded patients (399 patients, 62 MSI-H) changes ABMIL from 0.680 to 0.687 and tile-mean from 0.800 to 0.808; the change is immaterial.
+
+### Genomics and the leakage ladder
+
+![Leakage ladder](figures/ladder.png)
+
+*Figure 1. AUROC with 95% CI for each rung. Rungs 1 and 2 are single-seed tile logistic and are not comparable with the tile-mean or ABMIL numbers. Rungs 3b, 4b and "TMB alone" are post hoc; TMB alone has no CI.*
+
+| Rung | Model | AUROC [95% CI] |
+|---|---|---|
+| 1 Image, tile-level split | tile logistic | 0.901 [0.852, 0.946] |
+| 2 Image, patient-level split | tile logistic | 0.718 [0.646, 0.786] |
+| 3 Strict mutation panel | logistic | 0.931 [0.884, 0.969] |
+| 3b Rung 3 without 24 MSI-prone genes (post hoc) | logistic | 0.844 [0.775, 0.900] |
+| 4 Strict expression | logistic | 0.946 [0.890, 0.989] |
+| 5 Panel plus BRAF | logistic | 0.941 [0.896, 0.975] |
+| 6 Forbidden control (TMB, MMR genes) | logistic | 0.973 [0.942, 0.992] |
+| Primary strict (inner choice of rung 3 or 4) | logistic | 0.945 [0.897, 0.982] |
+| TMB alone | single feature | 0.964 (no CI) |
+
+Reading the ladder.
+
+Tile-level leakage is large. Splitting tiles at random instead of patients raises the same simple classifier from 0.718 to 0.901.
+
+The forbidden control adds little. The plan's pass condition was that rung 6 beat rung 3 with a paired lower bound above zero. For the logistic family the difference is +0.042 [0.007, 0.086], which passes on the unadjusted interval only. It does not survive correction for the 6 comparisons in this family: the Bonferroni-width interval is [-0.002, 0.106], and the Holm-adjusted p is 0.039. Elastic net (+0.016 [-0.027, 0.060]) and boosting (+0.018 [-0.014, 0.045]) do not pass, and no rung 6 comparison against the primary strict model passes (logistic +0.028 [-0.003, 0.072]). The practical reading is that the "strict" models already sit close to the forbidden control, i.e. they carry much of the MMR and hypermutation signal through other features. The family of 6 comparisons was defined after an audit; I treat the check as fragile.
+
+Strict is not proxy-free. Removing 24 MSI-prone genes (repeat-tract frameshift targets, very large passenger-prone genes, and the proofreading polymerases POLE and POLD1; 16 canonical genes remain) changes rung 3 by -0.087 [-0.160, -0.021] with logistic regression, and with boosting from 0.950 to 0.754. The gene list's provenance is from memory and not re-checked. An auditor's own run, which I have not reproduced, also removed PTEN, PIK3R1 and NF1 and obtained 0.809 [0.741, 0.873], so 0.844 is not a floor. For rung 4, removing MSH3, MLH3, PMS1, MBD4, EXO1 and EPM2AIP1 leaves AUROC unchanged at 0.946. That shows the exclusion list is not load-bearing because the transcriptome is redundant; it does not show rung 4 is proxy-free. Rung 4 is effectively an MSI transcriptome classifier and still contains MSI-associated genes such as RNF43, LY6G6D, AXIN2 and immune-response genes that were not ablated. Removing POLE and POLD1 from rung 3 does not hurt (+0.012 [-0.005, 0.033]).
+
+Implicit TMB. TMB alone has an AUROC of 0.964, higher than any strict model. The rung 3 score correlates with log TMB at a Spearman rho of 0.435 overall and 0.146 within MSS; for rung 4 the values are 0.512 and 0.262. Residualising the score on TMB lowers the AUROC to 0.623 [0.519, 0.718] for rung 3 and 0.814 [0.735, 0.885] for rung 4. Since TMB is itself a consequence of MSI status, residualising removes real signal as well as artefact, so these are lower bounds, not an attribution of "how much is hypermutation".
+
+POLE case study (descriptive). 28 patients carry POLE variants. Nine have a non-silent variant in the exonuclease domain (residues 268 to 471): 2 MSI-H and 7 MSS. These 7 MSS patients are hypermutated and score high on rung 3 (mean 0.81, against 0.45 for MSS with POLE variants outside the domain and 0.28 for the 348 MSS without POLE variants), and the score stays high without the POLE feature (0.85). This shows the model tracks a hypermutation phenotype; with n = 7 there is no inference.
+
+Per-site genomics. Over the 8 sites with at least 3 positives, the rung 3 AUROC has a mean of 0.942 and a minimum of 0.821. This is descriptive, without CIs.
+
+### Fusion
+
+| Model | AUROC [95% CI] | AUPRC | Sensitivity at 90% specificity |
+|---|---|---|---|
+| Image-only ABMIL | 0.680 [0.600, 0.758] | 0.352 | 0.349 |
+| Strict genomics (rung 3 logistic) | 0.931 [0.884, 0.969] | 0.744 | 0.905 |
+| Fusion, ABMIL plus genomics | 0.928 [0.875, 0.971] | 0.759 | 0.905 |
+| Tile-mean (secondary) | 0.800 [0.734, 0.860] | 0.454 | 0.540 |
+| Fusion, tile-mean plus genomics (secondary) | 0.938 [0.892, 0.974] | 0.773 | 0.889 |
+| Phikon tile-mean (exploratory) | 0.886 [0.833, 0.928] | 0.672 | 0.683 |
+| Fusion, Phikon plus genomics (exploratory) | 0.950 [0.909, 0.978] | 0.806 | 0.921 |
+
+Paired differences (A minus B, 95% bootstrap CI):
+
+| Comparison | Difference [95% CI] | Tier |
+|---|---|---|
+| Fusion minus image-only ABMIL | +0.248 [0.172, 0.328] | primary (pre-registered) |
+| Fusion minus genomics alone | -0.003 [-0.023, 0.016] | key |
+| Tile-mean fusion minus genomics alone | +0.007 [-0.021, 0.036] | secondary |
+| Phikon fusion minus genomics alone | +0.019 [-0.011, 0.054] | exploratory |
+| Phikon fusion minus Phikon alone | +0.064 [0.032, 0.100] | exploratory |
+
+The pre-registered primary comparison is positive, but it says little: any model that adds genomics to a weak image model will beat the image model. The informative result is that fusion does not beat genomics alone (-0.003 [-0.023, 0.016]); the interval excludes gains larger than about 0.016. The stacker shows where the weight goes: the genomics coefficient averages 1.325 across the 15 outer folds and the ABMIL coefficient 0.240 (standardised-logit units), positive in every fold. The image score therefore receives a small positive weight yet adds nothing detectable. Fusion with tile-mean and with Phikon is also not distinguishable from genomics alone (intervals include zero), and Phikon carries the TCGA pre-training caveat. With 63 positives and an AUROC already at 0.93, small gains are undetectable; this is an absence of evidence for a gain, not evidence that no gain exists. Excluding the short bags leaves the genomics and fusion numbers essentially unchanged (0.931 to 0.929 and 0.928 to 0.927).
+
+Per-site fusion AUROCs exist in `reports/phase5_fusion/per_site_auroc.csv` for 13 sites, 5 of which have fewer than 3 positives; I do not quote them.
+
+### Explanations
+
+The attention explanations fail the faithfulness criterion.
+
+| k | Attention: random minus top-k deletion [95% CI] | IG (signed): random minus top-k deletion [95% CI] |
+|---|---|---|
+| 2 | -0.078 [-0.133, -0.029] | +0.025 [0.004, 0.050] |
+| 4 | -0.046 [-0.103, 0.007] | +0.039 [0.012, 0.070] |
+| 8 | +0.031 [-0.031, 0.090] | +0.074 [0.033, 0.121] |
+
+Deleting the two most-attended tiles raised the patient-level AUROC from 0.680 to 0.771; the most-attended tiles are not the tiles the model needs to rank patients. No k has a lower bound above zero, so attention is not shown to be faithful and I make no explanatory claim from it. Signed IG and signed gradients do pass the test at all k, which shows that tiles pushing the MSI logit up matter to this model, but that is a different attribution from attention and not the pre-registered criterion; signed-IG deletion is also close to tautological, since deleting the most pro-MSI tiles must lower that logit. The absolute-value versions fail like attention. In the randomisation check, the attention ranking keeps a mean correlation of 0.296 with the trained ranking even when all layers are randomised, so part of it is input-driven (the first, output-layer step is trivially 1.0 because attention does not depend on the classifier head). The IG rankings decorrelate (0.045 at full randomisation); gradient rankings decorrelate less at the first level (mean 0.21). The tile galleries and the sparse tile coordinate map in `reports/phase6_explain` are shown only as "tiles the model attended to"; they are not slide-overlay heatmaps and are not shown to be explanatory. Gallery patients are chosen by rule (extreme scores), not representative.
+
+Genomic explanation. The strongest rung 3 coefficients are RNF43, BMPR2, KMT2D, ZFHX3 and POLD1 (positive) and APC (negative), from a refit on all 423 patients for display only. Several are frameshift targets in MSI tumours. Removing the in-fold top 5 features does not reduce performance (0.931 to 0.947, difference +0.016 [-0.022, 0.060]), because the panel is redundant; this gives no evidence that the model depends on those genes.
+
+Immune link (exploratory, no multiplicity correction). After residualising on the MSI label, the partial Spearman correlation of the ABMIL score with expression is 0.128 [0.026, 0.224] for CD8A, 0.186 [0.095, 0.278] for CD274 and 0.177 [0.085, 0.270] for PDCD1, and 0.058 [-0.037, 0.149] for GZMB, whose interval includes zero. Under a Bonferroni correction for four genes probably only CD274 and PDCD1 would survive. A weak positive residual association; it is not evidence of mechanism.
+
+### Triage
+
+I examined whether uncertainty could route cases to confirmatory testing. The fused score's variance across the 3 CV repeats, the mean ABMIL attention entropy, or the sum of the two ranks decides which fraction of patients is "referred"; sensitivity at 90% specificity is then computed on the rest. No ensemble was built, so repeat variance is the only model-uncertainty proxy.
+
+| Referred fraction | Remaining patients (MSI-H), repeat variance | Sens. at 90% spec., repeat variance | attention entropy | combined rank | random (mean of 200 draws) |
+|---|---|---|---|---|---|
+| 0 | 423 (63) | 0.905 | 0.905 | 0.905 | 0.905 |
+| 0.2 | 338 (46) | 0.913 | 0.891 | 0.911 | 0.904 |
+| 0.5 | 211 (27) | 0.852 | 0.923 | 0.840 | 0.897 |
+
+None of the uncertainty rules shows a consistent gain over random referral. Referral removes positives, so metrics on the remainder rise partly by construction. The numbers have no CIs and rest on a few dozen remaining MSI-H patients. "Tests saved at fixed sensitivity" was not computed. I draw no triage conclusion.
+
+## Limitations
+
+These carry the findings of the independent audits (`reports/audit_*.md`). The audit of the fusion and explanation phases passed conditionally; its doc fixes are applied, and two of its three suggested regression tests were added (a mutant that fits the scaler on train plus test logits is not covered by a test).
+
+Sample size and uncertainty. There are 63 MSI-H patients (about 13 per fold). CIs capture patient resampling only, not fold-resampling variance. All genomics models share one fold seed. Differences of a few hundredths in AUROC are not detectable.
+
+One data source, no external validation. All images and genomics are TCGA. CPTAC external validation was not done, so nothing here shows the models work outside TCGA. Phikon was pre-trained on TCGA slides, so its gains may reflect exposure to this cohort. Site and stain shift is a real problem within TCGA already: leave-site-out falls to 0.606 for ABMIL and 0.714 for tile-mean.
+
+Post hoc ABMIL configuration. The plan fixed ABMIL as the primary aggregator but not its hyperparameters. I saw image-only results first (the first config scored 0.630, a nested-tuned grid 0.706), then fixed the declared config before any fusion result. A brief mislabelling of tile-mean as the primary in the status notes was reverted within 30 minutes. 0.680 and 0.699 are therefore optimistic by selection, and the 0.706 nested number is optimistic because the grid was designed after seeing outer-fold results. I did not test how sensitive the fusion null is to the ABMIL configuration, beyond the tile-mean and Phikon fusions, which are also indistinguishable from genomics alone.
+
+Labels. The labels come from Zenodo 3832231. Agreement with an independent annotation (kappa 0.901) uses a MANTIS threshold I could not verify against a source, and it is not independent evidence (see Data and labels). Test-split precision was 0.800 on 21 MSI-H patients.
+
+Proxy contamination of "strict". The strict models are not proxy-free. The 24-gene ablation, the auditor's 0.809 run, the TMB analyses and the rung 6 result all point the same way: much of the strict genomics performance is hypermutation and MSI signal arriving through features that are not on the exclusion list. The 24-gene list is from memory; the TMB-residualised AUROCs are bounds, not attributions; and linear residualisation is not guaranteed to be conservative. The rung 6 versus rung 3 check passes only on an unadjusted interval and only for the logistic family. The fusion result inherits this: the fused score is not independent of label biology.
+
+Multiplicity and post hoc analyses. Everything in the ladder after rung 6 (3b, 4b, TMB alone, the proxy ablations) and the 6-comparison family were defined after seeing results. The encoder benchmark has two secondary contrasts and no correction. The immune link has four genes and no correction. Single-seed numbers (rungs 1 and 2, the Phikon gain) have no seed variance estimate.
+
+Per-site results. Per-site AUROCs on few positives are anecdotal. Only 8 of 34 sites have 3 or more positives; the fusion per-site table includes sites below that threshold and is not quoted.
+
+Harness and guard. The evaluation harness audit found, and the authors fixed, patient-id normalisation holes, a dummy baseline biased below 0.5, and tests that did not catch fitting on test rows. In the second audit round, mutation testing killed 50 of 70 valid mutants; the survivors are listed in `reports/audit_phase1_r2.md`. The forbidden-feature guard still has a known false-positive defect: it flags about 290 legitimate hyphenated gene symbols, and the ID2 name false positive is kept visible. It does not hit the common driver genes used here. I did not re-run the test suite for this draft.
+
+Reproducibility of caches. Features are reproduced numerically, not bitwise: re-extraction of 3 patients differed from the stored cache by at most 0.0078 in absolute value, due to float16 batch effects.
+
+Explanations. Attention is not shown faithful. The galleries are not heatmaps; slide-overlay heatmaps were not produced. The image model is weak (0.680), which limits every image explanation. The panel gene provenance and the explanation GPU pipeline were not re-verified by the audit.
+
+Clinical use. Nothing here supports a clinical claim. Strict genomics at 0.931 depends on proxies, the image model is weak and does not transfer across sites, and there is no external test.
+
+## Reproducibility
+
+The environment is pinned in `requirements.lock.txt` (the CUDA build of PyTorch was installed separately; the lockfile pins a torch version that differs from the one recorded as used for extraction, see the README). Data and feature caches live outside the repo (`D:\Data\msi-colon`); the Phase 1 manifest `reports/phase1/manifest.json` records sha256 hashes of the zips, the patient table and the split files. Every analysis is seeded; the split seed is 0 and ABMIL fold seeds are 1000 times the repeat plus the fold. Scripts are listed in README.md in run order. There is no single driver script that reproduces everything, and I have not re-run the full pipeline end to end for this draft. Recorded runtimes: Phikon extraction about 5 minutes and ResNet-50 resize extraction about 6 minutes on an RTX 4050; the encoder benchmark itself about 25 seconds. The numbers in this report each trace to a results file through `report/numbers_index.csv`.
+
+## Attribution
+
+Images: Zenodo record 3832231, licensed CC BY 4.0. Source tissue and genomics: The Cancer Genome Atlas, via the cBioPortal study `coadread_tcga_pan_can_atlas_2018` (datahub files and the public API). ResNet-50 weights: timm `resnet50.a1_in1k`, Apache-2.0. Phikon: `owkin/phikon`, listed on Hugging Face with licence "other"; I did not read its terms and used it only for frozen feature extraction for coursework. Full references are in `report/refs.md`.
+
+## Disclaimer
+
+This is research code on public, de-identified data. It is not validated for, and must not be used for, clinical decisions.
