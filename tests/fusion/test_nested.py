@@ -52,3 +52,23 @@ def test_stacker_changes_with_labels_only_of_train():
     a = run_outer_fold(make_bases([], ids, y), {"f": ["img", "gen"]}, ids[:90], ids[90:], y2, seed=3)[1]
     b = run_outer_fold(make_bases([], ids, y), {"f": ["img", "gen"]}, ids[:90], ids[90:], y, seed=3)[1]
     assert np.allclose(a.coef_img, b.coef_img)                           # stack coefficients independent of outer-test labels
+
+
+def test_scores_aligned_to_ids_and_fused_beats_noise():
+    ids, y = cohort(seed=4)
+    test, _, _ = run_outer_fold(make_bases([], ids, y), {"fuse": ["img", "gen"]}, ids[:90], ids[90:], y, seed=5)
+    from msi.eval.metrics import auroc
+    yt = y.loc[test.index].to_numpy()
+    assert auroc(yt, test["fuse"].to_numpy()) > 0.8       # misaligned scores would drop this to ~0.5
+    assert auroc(yt, test["img"].to_numpy()) > 0.8
+
+
+def test_stacker_inputs_are_inner_rows_only(monkeypatch):
+    ids, y = cohort(seed=6)
+    seen = []
+    real = nested.fit_stacker
+    monkeypatch.setattr(nested, "fit_stacker", lambda inner, yy, cols, **k: (seen.append(inner.copy()), real(inner, yy, cols, **k))[1])
+    tr, te = ids[:90], ids[90:]
+    run_outer_fold(make_bases([], ids, y), {"f": ["img", "gen"]}, tr, te, y, seed=7)
+    assert list(seen[0].index) == sorted(tr) or set(seen[0].index) == set(tr)
+    assert not set(seen[0].index) & set(te)
