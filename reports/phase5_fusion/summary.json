@@ -1,0 +1,23 @@
+{
+ "n": 423,
+ "n_msih": 63,
+ "n_evaluable_sites": 13,
+ "sites": [
+  "A6",
+  "AA",
+  "AD",
+  "AG",
+  "AY",
+  "AZ",
+  "CK",
+  "CM",
+  "D5",
+  "DC",
+  "EI",
+  "F4",
+  "G4"
+ ],
+ "abmil_cfg": "epochs25 wd1e-2 d_h32 drop0.5 lr2e-4",
+ "bag_n": 24,
+ "repeats": 3
+}
