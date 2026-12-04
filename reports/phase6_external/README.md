@@ -1,6 +1,6 @@
 # Phase 6: CPTAC-COAD external check (image-only, EXPLORATORY)
 
-Result: **no transfer.** TCGA-trained image models score at chance on CPTAC (62 patients, 14 MSI-H, 48 MSS).
+Result: **no detectable transfer.** TCGA-trained image models score near chance on CPTAC (62 patients, 14 MSI-H, 48 MSS). The ABMIL CI [0.33, 0.70] contains both 0.5 and the in-distribution TCGA value of 0.68, so this run cannot separate chance from weak transfer.
 
 | Model (trained on all 423 TCGA patients, applied once, no tuning on CPTAC) | AUROC [95% bootstrap CI] | AUPRC [95% CI] |
 |---|---|---|
@@ -20,5 +20,9 @@ Prevalence is 0.226 (AUPRC of a random scorer). Per-seed ABMIL AUROCs are 0.50 t
 - The slides are probably frozen sections (unconfirmed; DICOM metadata has no fixative field), unlike FFPE-like TCGA tiles. Frozen artefacts and stain differences alone could explain the failure. Macenko was applied, but the tiles were not JPEG round-tripped like the Zenodo tiles. This is a domain-shift result, not a clean test of the biology.
 - The image model is weak even within TCGA (0.68) and does not hold across TCGA sites (0.606), so a failure to transfer is the expected outcome.
 - Label definitions differ between cohorts.
+- The TCGA-only derivation of the tile thresholds (tissue fraction 0.5, blur 100; TCGA 1st percentiles about 0.48 and 137) is claimed from the build log, but no script or result file in the repo reproduces it.
+- Slide-overlay heatmaps, listed in PLAN as a Phase 6 deliverable, were not produced.
+- The TCGA out-of-fold comparison in `shift.json` uses cross-validation fold models, not the final all-423 model.
+- `scripts/cptac_download.py` mentions a `--manifest` option that does not exist, and no script builds `manifest.csv` (it was built interactively). The 19 untyped `HE` slides were not checked as tumour.
 - Tile thresholds were not checked against CPTAC acceptance rates beyond the montage. Phikon was not run.
 - One external run on one frozen model; no tuning on CPTAC.
