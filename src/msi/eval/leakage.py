@@ -3,50 +3,68 @@ import re
 
 import numpy as np
 
-# Gene symbols matched anywhere in a feature name when not glued to other letters/digits on the left
-# or digits on the right (so MLH1_mut, expr|MLH1, MLH1mut match; MLH10 does not). PLAN.md section 1, rung 3.
+# Gene symbols matched as whole tokens after camelCase/underscore splitting, plus glued prefixes
+# (mutMLH1, hMLH1). PMS2P1, MLH1-AS1, MSH3 etc. are different genes and are NOT flagged by name here.
 FORBIDDEN_GENES = {"MLH1", "MSH2", "MSH6", "PMS2", "BRAF"}
-# Whole tokens (name split on non-alphanumerics); exact so TMBIM1 (a real gene) is not flagged.
-FORBIDDEN_TOKENS = {"TMB", "MANTIS", "MSISENSOR", "INDEL", "INDELS"}
+# Whole tokens; exact so TMBIM1 (a real gene) is not flagged. MSI* are the label itself.
+FORBIDDEN_TOKENS = {"TMB", "MANTIS", "MSISENSOR", "INDEL", "INDELS", "MSI", "MSIH", "MSISTATUS", "MSISCORE",
+                    "HYPERMUTATED", "HYPERMUTATION"}
 # Substrings of the name with separators removed.
-FORBIDDEN_PHRASES = {"TUMORMUTATIONALBURDEN", "MUTATIONBURDEN", "MUTATIONCOUNT", "TOTALMUTATION",
-                     "NMUTATIONS", "NUMMUTATIONS", "MSISENSOR", "MANTIS"}
-# Limit: opaque ids (e.g. methylation probe cg... in the MLH1 promoter) cannot be detected by name.
+FORBIDDEN_PHRASES = {"TUMORMUTATIONALBURDEN", "MUTATIONBURDEN", "MUTATIONLOAD", "MUTATIONRATE", "MUTBURDEN",
+                     "TOTALMUT", "NMUT", "NUMMUT", "MUTATIONSCOUNT", "TOTALMUTATION", "NMUTATIONS",
+                     "NUMMUTATIONS", "MSISENSOR", "MANTIS", "TMBSCORE", "NONSYNONYMOUSCOUNT", "FRAMESHIFTCOUNT"}
+# A bare mutation count (not per-gene) is leakage; a per-gene count such as KRAS_mutation_count is fine.
+_BARE_COUNT = {"MUTATIONCOUNT", "MUTCOUNT", "MUTATIONSCOUNT"}
+# Limit: opaque ids (Entrez, Ensembl, cg probes) cannot be detected by name; map to symbols first.
+_OPAQUE = re.compile(r"^(\d+|ENSG\d+|CG\d+)$")
 
 
-def assert_no_patient_overlap(split_table) -> None:
-    """Fail if a patient is in train and test of one (repeat, fold), or tested != once per repeat."""
+def assert_no_patient_overlap(split_table, expected_patients=None) -> None:
+    """Fail unless, in every (repeat, fold), each patient is in exactly one of train/test, and across
+    folds of a repeat each patient is tested exactly once. `expected_patients` (if given) is the
+    full cohort: any patient missing from the table also fails."""
+    if not split_table.role.isin(["train", "test"]).all():
+        raise AssertionError("roles must be 'train' or 'test'")
+    everyone = set(split_table.patient_id) if expected_patients is None else set(expected_patients)
+    if expected_patients is not None and set(split_table.patient_id) - everyone:
+        raise AssertionError("split table contains patients outside the expected cohort")
     for (r, f), g in split_table.groupby(["repeat", "fold"]):
-        both = set(g.loc[g.role == "train", "patient_id"]) & set(g.loc[g.role == "test", "patient_id"])
-        if both:
-            raise AssertionError(f"patients in train and test (repeat {r}, fold {f}): {sorted(both)[:5]}")
-    everyone = split_table.patient_id.unique()
+        n = g.groupby("patient_id").size().reindex(sorted(everyone), fill_value=0)
+        if (n != 1).any():
+            raise AssertionError(f"repeat {r} fold {f}: {int((n != 1).sum())} patients not in exactly one of train/test")
     te = split_table[split_table.role == "test"]
     for r in split_table.repeat.unique():
-        n = te[te.repeat == r].groupby("patient_id").size().reindex(everyone, fill_value=0)
+        n = te[te.repeat == r].groupby("patient_id").size().reindex(sorted(everyone), fill_value=0)
         if (n != 1).any():
             raise AssertionError(f"repeat {r}: {int((n != 1).sum())} patients not tested exactly once")
 
 
 def assert_no_tile_leakage(tiles, patient_col="patient_id", split_col="split") -> None:
     """Fail if any patient has tiles in more than one split (tile-level splitting)."""
+    if tiles[[patient_col, split_col]].isna().any().any():
+        raise AssertionError("NaN patient id or split in tile table")
     n = tiles.groupby(patient_col)[split_col].nunique()
     if (n > 1).any():
         raise AssertionError(f"{int((n > 1).sum())} patients have tiles in more than one split")
 
 
 def forbidden_features(names, extra_genes=(), extra_tokens=(), extra_phrases=()) -> list:
-    """Return the feature names that match the exclusion list."""
+    """Return the feature names that match the exclusion list (unmapped opaque ids are returned too)."""
     genes = FORBIDDEN_GENES | {g.upper() for g in extra_genes}
     toks = FORBIDDEN_TOKENS | {t.upper() for t in extra_tokens}
     phrases = FORBIDDEN_PHRASES | {p.upper() for p in extra_phrases}
-    gene_re = re.compile(r"(?<![A-Z0-9])(" + "|".join(sorted(genes)) + r")(?![0-9])")
     bad = []
     for n in names:
-        u = str(n).upper()
-        tokens = set(re.split(r"[^A-Z0-9]+", u))
+        spaced = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(n))          # tmbScore -> tmb_Score
+        spaced = re.sub(r"([A-Z]{2,})([A-Z][a-z])", r"\1_\2", spaced)  # TMBScore -> TMB_Score
+        u = spaced.upper()
+        tokens = set(re.split(r"[^A-Z0-9]+", u)) - {""}
         squashed = re.sub(r"[^A-Z0-9]", "", u)
-        if gene_re.search(u) or tokens & toks or any(p in squashed for p in phrases):
+        antisense = bool(tokens & {"AS1", "AS2", "AS3"})  # MLH1-AS1 is a different gene
+        glued = not antisense and any(re.fullmatch(r"(MUT|EXPR?|CNA|METH|H)?(" + "|".join(genes) + r")", t) for t in tokens)
+        bare_count = squashed in _BARE_COUNT or any(squashed.endswith(c) and squashed == c for c in _BARE_COUNT)
+        if (glued or tokens & toks or any(p in squashed for p in phrases) or bare_count
+                or any(_OPAQUE.match(t) for t in tokens)):
             bad.append(n)
     return bad
 

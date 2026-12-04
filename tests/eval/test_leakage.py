@@ -38,3 +38,27 @@ def test_bag_size_check_flags_shortcuts_and_passes_independent():
     assert not bag_size_check(50 + 200 * label, label, split)["passes"]   # bag size equals label
     assert not bag_size_check(50 + 200 * split, label, split)["passes"]   # bag size tracks split
     assert bag_size_check(np.full(10, 5), label[:10], split[:10])["passes"]  # constant: no correlation
+
+
+@pytest.mark.parametrize("name", ["mutMLH1", "hMLH1", "TMBscore", "tmbScore", "MSI_status", "MSI_H", "MSI",
+                                  "hypermutated", "mutation_load", "MUTATION_RATE", "mutation_count", "MutCount",
+                                  "4292", "ENSG00000076242", "cg00893636"])
+def test_reviewer_missed_names_now_caught(name):
+    assert forbidden_features([name]) == [name]
+
+
+@pytest.mark.parametrize("name", ["PMS2P1", "MLH1-AS1", "KRAS_mutation_count", "MSH3_mut", "TP53_mut"])
+def test_other_genes_not_flagged(name):
+    assert forbidden_features([name]) == []
+
+
+def test_patient_missing_entirely_is_caught():
+    from msi.eval.splits import repeated_cv
+    p = pd.DataFrame({"patient_id": [f"TCGA-AA-{i:04d}" for i in range(40)], "label": [i % 5 == 0 for i in range(40)]})
+    t = repeated_cv(p)
+    from msi.eval.leakage import assert_no_patient_overlap
+    assert_no_patient_overlap(t, expected_patients=p.patient_id)
+    with pytest.raises(AssertionError):
+        assert_no_patient_overlap(t[t.patient_id != "TCGA-AA-0003"], expected_patients=p.patient_id)
+    with pytest.raises(AssertionError):
+        assert_no_patient_overlap(t.assign(role=t.role.str.title()))

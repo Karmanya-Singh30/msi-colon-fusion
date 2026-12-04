@@ -10,8 +10,11 @@ def repeated_cv(patients: pd.DataFrame, folds=5, repeats=3, seed=0, label="label
     Stratified by label; if `site` is given, by site+label, but any site+label group with fewer
     than `folds` patients falls back to label only (so rare sites are not balanced).
     """
+    patients = patients.assign(patient_id=patients["patient_id"].astype(str).str[:12])  # TCGA patient barcode
     if patients["patient_id"].duplicated().any():
-        raise ValueError("patient_id must be unique: one row per patient")
+        raise ValueError("patient_id must be unique after truncation to 12 chars: one row per patient")
+    if patients[label].isna().any() or (site is not None and patients[site].isna().any()):
+        raise ValueError("NaN in label or site")
     pid = patients["patient_id"].to_numpy()
     strata = patients[label].astype(str)
     if site is not None:
@@ -19,7 +22,7 @@ def repeated_cv(patients: pd.DataFrame, folds=5, repeats=3, seed=0, label="label
         strata = key.where(key.map(key.value_counts()) >= folds, strata)
     rows = []
     for r in range(repeats):
-        skf = StratifiedKFold(folds, shuffle=True, random_state=seed + r)
+        skf = StratifiedKFold(folds, shuffle=True, random_state=int(np.random.SeedSequence([seed, r]).generate_state(1)[0]))
         for f, (tr, te) in enumerate(skf.split(pid, strata.to_numpy())):
             rows += [(r, f, p, "train") for p in pid[tr]] + [(r, f, p, "test") for p in pid[te]]
     return pd.DataFrame(rows, columns=["repeat", "fold", "patient_id", "role"])

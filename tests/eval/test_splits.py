@@ -68,3 +68,16 @@ def test_average_oof_one_score_per_patient():
     assert out["a"] == pytest.approx(.2) and out["b"] == pytest.approx(2 / 3)
     with pytest.raises(ValueError):
         average_oof(pd.concat([oof, oof.iloc[:1]]))
+
+
+def test_sample_level_ids_collapse_to_patient_and_are_rejected():
+    p = pd.DataFrame({"patient_id": ["TCGA-AA-0001-01A", "TCGA-AA-0001-11A"] + [f"TCGA-AA-{i:04d}" for i in range(2, 20)],
+                      "label": [0, 1] * 10})
+    with pytest.raises(ValueError):
+        repeated_cv(p)
+
+
+def test_adjacent_seeds_do_not_share_a_repeat():
+    p = make_patients(60)
+    a, b = repeated_cv(p, seed=0), repeated_cv(p, seed=1)
+    assert not a[a.repeat == 1].reset_index(drop=True).equals(b[b.repeat == 0].reset_index(drop=True))
