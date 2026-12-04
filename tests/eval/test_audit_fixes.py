@@ -170,3 +170,17 @@ def test_audit_leaks_are_caught(name):
 @pytest.mark.parametrize("name", OK)
 def test_legit_names_not_flagged(name):
     assert forbidden_features([name]) == []
+
+
+@pytest.mark.parametrize("name", ["n_somatic_variants", "mut_per_Mb", "mutational_load", "tumour_mutational_burden", "total_variants", "neoantigens", "signature_6"])
+def test_round2_leaks_caught(name):
+    assert forbidden_features([name]) == [name]
+
+
+def test_run_baseline_uses_tss_column_for_stratification(monkeypatch):
+    seen = {}
+    real = baselines.repeated_cv
+    monkeypatch.setattr(baselines, "repeated_cv", lambda *a, **k: (seen.update(site=k.get("site")), real(*a, **k))[1])
+    c = cohort(100).rename(columns={"site": "tss"})
+    run_baseline(c, kind="dummy", repeats=1)
+    assert seen["site"] == "tss"

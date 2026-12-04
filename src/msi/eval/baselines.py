@@ -23,7 +23,7 @@ def run_baseline(patients: pd.DataFrame, X: np.ndarray | None = None, kind="dumm
     pat = patients.assign(patient_id=normalise_series(patients["patient_id"])).reset_index(drop=True)
     idx = {p: i for i, p in enumerate(pat["patient_id"])}
     y = pat["label"].to_numpy()
-    split = repeated_cv(pat, folds, repeats, seed, site="site" if "site" in pat else None)
+    split = repeated_cv(pat, folds, repeats, seed, site=next((c for c in ("site", "tss") if c in pat), None))
     oof = []
     for (r, f), d in split.groupby(["repeat", "fold"]):
         tr = [idx[p] for p in d.loc[d.role == "train", "patient_id"]]
