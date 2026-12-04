@@ -1,0 +1,104 @@
+{
+ "folds": "repeated_cv(pat,5,3,0,site='tss')",
+ "max_abs_auroc_diff_vs_phase4": 0.0,
+ "comparisons_in_family": 6,
+ "pole": {
+  "in_domain": {
+   "n": 9,
+   "n_msih": 2,
+   "n_mss": 7,
+   "n_unparsed_pos": 0,
+   "mss_median_log1p_tmb": 8.539737155851132,
+   "mss_mean_r3": 0.8140920372089148,
+   "mss_mean_r3_noPOLE": 0.8528357271370092,
+   "mss_mean_r4sc": 0.4871257759889555,
+   "msih_mean_r3": 0.7613595825328088,
+   "msih_mean_r3_noPOLE": 0.7526124120346975
+  },
+  "out_of_domain": {
+   "n": 19,
+   "n_msih": 14,
+   "n_mss": 5,
+   "n_unparsed_pos": 0,
+   "mss_median_log1p_tmb": 4.787491742782046,
+   "mss_mean_r3": 0.44974468153493097,
+   "mss_mean_r3_noPOLE": 0.43508242551136717,
+   "mss_mean_r4sc": 0.17481589065106254,
+   "msih_mean_r3": 0.7453830885504854,
+   "msih_mean_r3_noPOLE": 0.7288213663187806
+  },
+  "other_mss_no_pole": {
+   "n": 348,
+   "mean_r3": 0.27956689979833016,
+   "mean_r3_noPOLE": 0.2719849692820429,
+   "mean_r4sc": 0.09397911357668481,
+   "median_log1p_tmb": 4.61512051684126
+  },
+  "rule": "patient 'in domain' if any non-silent POLE variant has residue in 268-471; residue = proteinPosStart, else first integer in proteinChange",
+  "n_patients_pole_mutant": 28
+ },
+ "per_site_summary": {
+  "r3_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.942383050976801,
+   "median_auroc": 0.9888888888888889,
+   "min_auroc": 0.8205128205128205
+  },
+  "r4_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.9351376488095238,
+   "median_auroc": 0.9973958333333333,
+   "min_auroc": 0.7333333333333334
+  },
+  "r5_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.9617014809902742,
+   "median_auroc": 0.9971264367816093,
+   "min_auroc": 0.8125
+  },
+  "r6_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.9916046626984127,
+   "median_auroc": 1.0,
+   "min_auroc": 0.9729166666666667
+  },
+  "primary_strict": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.9599268353174604,
+   "median_auroc": 0.9921875,
+   "min_auroc": 0.8333333333333334
+  },
+  "r3_noMSIprone_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.8748722810355354,
+   "median_auroc": 0.8727179487179487,
+   "min_auroc": 0.7777777777777778
+  },
+  "r4sc_lr": {
+   "sites_total": 34,
+   "sites_flagged_low_pos": 26,
+   "sites_summarised": 8,
+   "mean_auroc": 0.9351376488095238,
+   "median_auroc": 0.9973958333333333,
+   "min_auroc": 0.7333333333333334
+  }
+ },
+ "n_features": {
+  "r3_noMSIprone": 16,
+  "r3_noPOLE": 38,
+  "r4": 20505,
+  "r4_strict_consistent": 20499
+ }
+}

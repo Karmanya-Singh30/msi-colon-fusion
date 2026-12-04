@@ -1,0 +1,16 @@
+mut_APC
+mut_TP53
+mut_KRAS
+mut_NRAS
+mut_PIK3CA
+mut_PIK3R1
+mut_PTEN
+mut_AKT1
+mut_FBXW7
+mut_SMAD4
+mut_CTNNB1
+mut_ERBB2
+mut_EGFR
+mut_GNAS
+mut_MAP2K1
+mut_NF1

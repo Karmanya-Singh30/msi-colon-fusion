@@ -1,0 +1,144 @@
+rung3 -MSI-prone: 16 rung3 -POLE/POLD1: 38 rung4 orig: 20505 strict-consistent: 20499
+max |AUROC phase4 - rerun| over shared models: 0.0
+                model  auroc     lo     hi
+0      primary_strict  0.945  0.897  0.982
+1             r3_enet  0.946  0.905  0.979
+2              r3_hgb  0.950  0.909  0.978
+3               r3_lr  0.931  0.884  0.969
+4   r3_noMSIprone_hgb  0.754  0.675  0.824
+5    r3_noMSIprone_lr  0.844  0.775  0.900
+6       r3_noPOLE_hgb  0.949  0.908  0.978
+7        r3_noPOLE_lr  0.943  0.898  0.978
+8             r4_enet  0.945  0.888  0.989
+9              r4_hgb  0.946  0.902  0.980
+10              r4_lr  0.946  0.890  0.989
+11             r4f_lr  0.968  0.918  0.999
+12          r4sc_f_lr  0.968  0.918  0.999
+13            r4sc_lr  0.946  0.890  0.989
+14            r5_enet  0.936  0.888  0.973
+15             r5_hgb  0.949  0.907  0.978
+16              r5_lr  0.941  0.896  0.975
+17            r6_enet  0.962  0.918  0.993
+18             r6_hgb  0.968  0.924  0.998
+19              r6_lr  0.973  0.942  0.992
+         A               B   diff  lo_unadj  hi_unadj  lo_bonf  hi_bonf  p_le_0         plan_family  p_holm  m  pass_unadj  pass_adj
+0    r6_lr           r3_lr  0.042     0.007     0.086   -0.002    0.106   0.006  primary (logistic)   0.039  6        True     False
+1  r6_enet         r3_enet  0.016    -0.027     0.060   -0.042    0.074   0.238       informational   0.482  6       False     False
+2   r6_hgb          r3_hgb  0.018    -0.014     0.045   -0.027    0.054   0.120       informational   0.482  6       False     False
+3    r6_lr  primary_strict  0.028    -0.003     0.072   -0.009    0.094   0.061       informational   0.305  6       False     False
+4  r6_enet  primary_strict  0.017    -0.027     0.067   -0.046    0.087   0.234       informational   0.482  6       False     False
+5   r6_hgb  primary_strict  0.023    -0.021     0.073   -0.039    0.093   0.158       informational   0.482  6       False     False
+             variant baseline  auroc     lo     hi  auprc  baseline_auroc  baseline_lo  baseline_hi  paired_diff  paired_lo  paired_hi  paired_p_le_0
+0   r3_noMSIprone_lr    r3_lr  0.844  0.775  0.900  0.515           0.931        0.884        0.969       -0.087     -0.160     -0.021          0.994
+1  r3_noMSIprone_hgb   r3_hgb  0.754  0.675  0.824  0.516           0.950        0.909        0.978       -0.196     -0.269     -0.127          1.000
+2            r4sc_lr    r4_lr  0.946  0.890  0.989  0.903           0.946        0.890        0.989        0.000      0.000      0.000          1.000
+3          r4sc_f_lr   r4f_lr  0.968  0.918  0.999  0.967           0.968        0.918        0.999        0.000     -0.000      0.000          0.579
+4       r3_noPOLE_lr    r3_lr  0.943  0.898  0.978  0.724           0.931        0.884        0.969        0.012     -0.005      0.033          0.099
+5      r3_noPOLE_hgb   r3_hgb  0.949  0.908  0.978  0.769           0.950        0.909        0.978       -0.001     -0.002      0.001          0.889
+               model  auroc_raw  spearman_all  spearman_MSS  spearman_MSIH  auroc_resid_on_TMB  resid_lo  resid_hi
+0    TMB_log1p alone      0.964           NaN           NaN            NaN                 NaN       NaN       NaN
+1              r3_lr      0.931         0.435         0.146          0.585               0.623     0.519     0.718
+2   r3_noMSIprone_lr      0.844         0.370         0.132          0.152               0.452     0.360     0.545
+3       r3_noPOLE_lr      0.943         0.450         0.149          0.540               0.602     0.500     0.700
+4              r4_lr      0.946         0.512         0.262          0.423               0.814     0.735     0.885
+5            r4sc_lr      0.946         0.512         0.262          0.423               0.814     0.735     0.885
+6             r4f_lr      0.968         0.516         0.250          0.403               0.887     0.820     0.946
+7          r4sc_f_lr      0.968         0.517         0.253          0.391               0.889     0.824     0.945
+8              r5_lr      0.941         0.473         0.193          0.639               0.639     0.540     0.735
+9     primary_strict      0.945         0.447         0.154          0.505               0.716     0.637     0.791
+10            r3_hgb      0.950         0.440         0.127          0.518               0.730     0.645     0.814
+11            r4_hgb      0.946         0.440         0.152          0.218               0.760     0.669     0.841
+{
+ "in_domain": {
+  "n": 9,
+  "n_msih": 2,
+  "n_mss": 7,
+  "n_unparsed_pos": 0,
+  "mss_median_log1p_tmb": 8.539737155851132,
+  "mss_mean_r3": 0.8140920372089148,
+  "mss_mean_r3_noPOLE": 0.8528357271370092,
+  "mss_mean_r4sc": 0.4871257759889555,
+  "msih_mean_r3": 0.7613595825328088,
+  "msih_mean_r3_noPOLE": 0.7526124120346975
+ },
+ "out_of_domain": {
+  "n": 19,
+  "n_msih": 14,
+  "n_mss": 5,
+  "n_unparsed_pos": 0,
+  "mss_median_log1p_tmb": 4.787491742782046,
+  "mss_mean_r3": 0.44974468153493097,
+  "mss_mean_r3_noPOLE": 0.43508242551136717,
+  "mss_mean_r4sc": 0.17481589065106254,
+  "msih_mean_r3": 0.7453830885504854,
+  "msih_mean_r3_noPOLE": 0.7288213663187806
+ },
+ "other_mss_no_pole": {
+  "n": 348,
+  "mean_r3": 0.27956689979833016,
+  "mean_r3_noPOLE": 0.2719849692820429,
+  "mean_r4sc": 0.09397911357668481,
+  "median_log1p_tmb": 4.61512051684126
+ },
+ "rule": "patient 'in domain' if any non-silent POLE variant has residue in 268-471; residue = proteinPosStart, else first integer in proteinChange",
+ "n_patients_pole_mutant": 28
+}
+{
+ "r3_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.942383050976801,
+  "median_auroc": 0.9888888888888889,
+  "min_auroc": 0.8205128205128205
+ },
+ "r4_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.9351376488095238,
+  "median_auroc": 0.9973958333333333,
+  "min_auroc": 0.7333333333333334
+ },
+ "r5_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.9617014809902742,
+  "median_auroc": 0.9971264367816093,
+  "min_auroc": 0.8125
+ },
+ "r6_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.9916046626984127,
+  "median_auroc": 1.0,
+  "min_auroc": 0.9729166666666667
+ },
+ "primary_strict": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.9599268353174604,
+  "median_auroc": 0.9921875,
+  "min_auroc": 0.8333333333333334
+ },
+ "r3_noMSIprone_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.8748722810355354,
+  "median_auroc": 0.8727179487179487,
+  "min_auroc": 0.7777777777777778
+ },
+ "r4sc_lr": {
+  "sites_total": 34,
+  "sites_flagged_low_pos": 26,
+  "sites_summarised": 8,
+  "mean_auroc": 0.9351376488095238,
+  "median_auroc": 0.9973958333333333,
+  "min_auroc": 0.7333333333333334
+ }
+}
+FINISHED
