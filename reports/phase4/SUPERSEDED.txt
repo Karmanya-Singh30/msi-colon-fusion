@@ -1,0 +1,5 @@
+Superseded by reports/phase4b versions (kept for provenance, do not cite):
+  reports/phase4/per_site_auroc.csv  -> reports/phase4b/per_site_auroc.csv  (adds n_pos/low_pos flags, excludes low-positive sites)
+  reports/phase4/pole_case.csv       -> reports/phase4b/pole_case.csv       (POLE domain filter 268-471)
+  reports/phase4/implicit_tmb.csv    -> reports/phase4b/implicit_tmb.csv    (adds TMB-alone, MSI-prone ablation, reworded interpretation)
+See reports/phase4b/README.md.
