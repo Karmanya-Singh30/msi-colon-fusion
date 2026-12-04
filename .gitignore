@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 # data and artifacts live outside the repo (D:\Data\msi-colon); never commit these
-data/
+/data/
 *.zip
 *.npy
 *.npz
@@ -21,3 +21,7 @@ data/
 # local tool state
 .ruv-swarm/
 .agents/
+*.tif
+*.tiff
+*.webp
+*.bmp

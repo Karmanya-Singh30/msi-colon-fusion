@@ -1,0 +1,6 @@
+# One config file per experiment. Paths outside the repo; no secrets (use env var names only).
+seed: 0
+data_root: D:/Data/msi-colon
+hf_token_env: HF_TOKEN   # name of the environment variable, never the value
+cv: {folds: 5, repeats: 3}
+primary: {encoder: timm/resnet50.a1_in1k, crop: center224, tiles_per_patient: null}  # N fixed in Phase 1
