@@ -8,7 +8,7 @@ from sklearn.preprocessing import StandardScaler
 
 from msi.models.abmil import ABMIL
 
-ABMIL_CFG = dict(epochs=25, wd=1e-2, d_h=32, drop=0.5, lr=2e-4)  # declared before any result; not tuned
+ABMIL_CFG = dict(epochs=25, wd=1e-2, d_h=32, drop=0.5, lr=2e-4)  # fixed after the ABMIL image-only results were seen (disclosed in PLAN section 1), before any fusion result; not tuned further
 
 
 def abmil_base(X, idx, y, cfg=ABMIL_CFG, device="cuda", bs=16):

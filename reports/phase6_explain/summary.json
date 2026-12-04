@@ -1,0 +1,20 @@
+{
+ "repro": {
+  "auroc_here": 0.6799382716049381,
+  "auroc_phase5": 0.6799382716049381,
+  "spearman": 1.0,
+  "max_abs_diff": 7.650604250120097e-08
+ },
+ "verdict": "FAIL",
+ "selected": {
+  "TP1": "TCGA-D5-6927",
+  "TP2": "TCGA-AA-A01R",
+  "FN1": "TCGA-AA-3811",
+  "FN2": "TCGA-DC-6154",
+  "TN1": "TCGA-CM-5868",
+  "TN2": "TCGA-AA-3666"
+ },
+ "n": 423,
+ "n_pos": 63,
+ "n_short_bags": 24
+}
