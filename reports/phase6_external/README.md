@@ -1,0 +1,24 @@
+# Phase 6: CPTAC-COAD external check (image-only, EXPLORATORY)
+
+Result: **no transfer.** TCGA-trained image models score at chance on CPTAC (62 patients, 14 MSI-H, 48 MSS).
+
+| Model (trained on all 423 TCGA patients, applied once, no tuning on CPTAC) | AUROC [95% bootstrap CI] | AUPRC [95% CI] |
+|---|---|---|
+| ABMIL, declared config, mean of 5 model seeds (primary) | 0.515 [0.332, 0.702] | 0.260 [0.140, 0.489] |
+| Tile-mean logistic (secondary) | 0.451 [0.277, 0.625] | 0.237 [0.122, 0.449] |
+
+Prevalence is 0.226 (AUPRC of a random scorer). Per-seed ABMIL AUROCs are 0.50 to 0.53 (`metrics.json`). Mean score MSI-H minus MSS on CPTAC: ABMIL +0.022, tile-mean -0.014; on TCGA out-of-fold the same gaps are +0.20 and +0.23 (`shift.json`). Mean absolute feature z-shift CPTAC vs TCGA is 0.283, against a maximum of 0.180 for any single TCGA site vs the rest, so CPTAC is a larger shift than any TCGA site.
+
+## What was done
+- Cohort: IDC collection `cptac_coad`, one slide per labelled patient with a non-normal-tagged slide (62 of 105 labelled patients; the rest have only adjacent-normal slides). Labels: cBioPortal `coad_cptac_2019` MSI status (exome microsatellite-indel call, not the TCGA call).
+- Tiling: 1024 px windows at 0.25 um/px downsampled to 512 px (0.5 um/px), tissue filter and blur filter calibrated on TCGA tiles only, standard Macenko against a fixed TCGA reference tile, up to 400 tiles per slide (seeded), then the same N = 24 bag, ResNet-50 (timm `resnet50.a1_in1k`, centre 224 crop) features as TCGA.
+- Montage inspected before any score: all 62 slides have tissue and at least 139 accepted tiles; none excluded (`exclusions.csv` is header-only). Tumour vs normal was not judged visually.
+- Models: ABMIL with `ABMIL_CFG` (5 seeds) and tile-mean logistic, refit on all 423 TCGA patients. Scripts: `scripts/cptac_download.py`, `cptac_extract.py`, `cptac_montage.py`, `run_cptac_external.py`; code in `src/msi/external/`; tests in `tests/external/`.
+
+## Caveats
+- Only 14 MSI-H: CIs are wide (about +-0.18) and span 0.5, so "no transfer" means "no detectable transfer", not proof of zero signal.
+- The slides are probably frozen sections (unconfirmed; DICOM metadata has no fixative field), unlike FFPE-like TCGA tiles. Frozen artefacts and stain differences alone could explain the failure. Macenko was applied, but the tiles were not JPEG round-tripped like the Zenodo tiles. This is a domain-shift result, not a clean test of the biology.
+- The image model is weak even within TCGA (0.68) and does not hold across TCGA sites (0.606), so a failure to transfer is the expected outcome.
+- Label definitions differ between cohorts.
+- Tile thresholds were not checked against CPTAC acceptance rates beyond the montage. Phikon was not run.
+- One external run on one frozen model; no tuning on CPTAC.

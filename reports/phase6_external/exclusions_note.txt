@@ -1,0 +1,1 @@
+Montage inspected 2026-12-05 before scoring: 62/62 slides have tissue and >=139 tiles; none excluded (tumour vs normal not judged visually).
