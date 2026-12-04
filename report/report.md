@@ -6,7 +6,7 @@ DRAFT. Research code on public, de-identified data. Not for clinical use.
 
 I asked whether histology tiles, tumour genomics, or both predict microsatellite-instability-high (MSI-H) versus microsatellite-stable (MSS) status in TCGA colorectal cancer, and how much of the apparent performance is leakage or proxy signal. The cohort is 423 patients with only 63 MSI-H, so every interval below is wide.
 
-Main findings. (1) Strict genomics (no direct label-defining features; still proxy-bearing) reaches an out-of-fold patient-level AUROC of 0.931 [0.884, 0.969]. (2) Late fusion of the image model with strict genomics is a null result against genomics alone: the paired difference is -0.003 [-0.023, 0.016]. (3) The image-only model is weak (0.680 [0.600, 0.758], a number that is optimistic by selection) and drops when whole tissue source sites are held out (0.606 [0.525, 0.690]; the intervals overlap with the standard-CV one and the fold designs differ, so this is suggestive of site shift, not a tested difference). (4) The attention explanations fail the faithfulness test; I make no explanatory claim from attention. (5) The leakage ladder shows large inflation: a tile-level random split scores 0.901 against 0.718 at patient level (single seed), and removing 24 MSI-prone genes from the "strict" mutation panel drops it from 0.931 to 0.844, so the strict numbers still carry hypermutation and MSI proxy signal. External validation on CPTAC was not done, and all data come from TCGA.
+Main findings. (1) Strict genomics (no direct label-defining features; still proxy-bearing) reaches an out-of-fold patient-level AUROC of 0.931 [0.884, 0.969]. (2) Late fusion of the image model with strict genomics is a null result against genomics alone: the paired difference is -0.003 [-0.023, 0.016]. (3) The image-only model is weak (0.680 [0.600, 0.758], a number that is optimistic by selection) and drops when whole tissue source sites are held out (0.606 [0.525, 0.690]; the intervals overlap with the standard-CV one and the fold designs differ, so this is suggestive of site shift, not a tested difference). (4) The attention explanations fail the faithfulness test; I make no explanatory claim from attention. (5) The leakage ladder shows large inflation: a tile-level random split scores 0.901 against 0.718 at patient level (single seed), and removing 24 MSI-prone genes from the "strict" mutation panel drops it from 0.931 to 0.844, so the strict numbers still carry hypermutation and MSI proxy signal. An exploratory external check on CPTAC-COAD (62 patients, 14 MSI-H, image-only, TCGA-trained models applied once without tuning) found no detectable transfer (ABMIL AUROC 0.515 [0.332, 0.702]); the slides are probably frozen sections, so this is a domain-shift result.
 
 ## Background and question
 
@@ -156,6 +156,17 @@ Genomic explanation. The strongest rung 3 coefficients are RNF43, BMPR2, KMT2D, 
 
 Immune link (exploratory, no multiplicity correction). After residualising on the MSI label, the partial Spearman correlation of the ABMIL score with expression is 0.128 [0.026, 0.224] for CD8A, 0.186 [0.095, 0.278] for CD274 and 0.177 [0.085, 0.270] for PDCD1, and 0.058 [-0.037, 0.149] for GZMB, whose interval includes zero. Under a Bonferroni correction for four genes probably only CD274 and PDCD1 would survive. A weak positive residual association; it is not evidence of mechanism.
 
+### External check on CPTAC-COAD (exploratory)
+
+The TCGA-trained image models were applied once, with no tuning, to CPTAC-COAD slides from the Imaging Data Commons (one slide per patient; 62 patients with a non-normal slide, 14 MSI-H and 48 MSS; labels from the cBioPortal CPTAC MSI call, which is an exome microsatellite-indel call and not the TCGA call). Slides were tiled at 0.5 um/px, Macenko-normalised against a fixed TCGA reference, and passed through the same ResNet-50 features and N = 24 bags. Results are in `reports/phase6_external`.
+
+| Model | AUROC [95% CI] | AUPRC [95% CI] |
+|---|---|---|
+| ABMIL, declared config, 5-seed mean | 0.515 [0.332, 0.702] | 0.260 [0.140, 0.489] |
+| Tile-mean logistic | 0.451 [0.277, 0.625] | 0.237 [0.122, 0.449] |
+
+Prevalence is 0.226. Mean score MSI-H minus MSS on CPTAC is +0.022 for ABMIL and -0.014 for tile-mean, against +0.20 and +0.23 out-of-fold on TCGA. There is no detectable transfer. With 14 MSI-H the intervals are wide and span 0.5, so this means no detectable signal, not proof of none. The slides are probably frozen sections (unconfirmed: the DICOM metadata has no fixative field), and the mean absolute feature shift from TCGA (0.283) exceeds that of any single TCGA site (maximum 0.180); stain and frozen-section differences alone could explain the failure. It is consistent with the weak image model (0.680) and the site shift inside TCGA (0.606), and it is not a clean test of the biology.
+
 ### Triage
 
 I examined whether uncertainty could route cases to confirmatory testing. The fused score's variance across the 3 CV repeats, the mean ABMIL attention entropy, or the sum of the two ranks decides which fraction of patients is "referred"; sensitivity at 90% specificity is then computed on the rest. No ensemble was built, so repeat variance is the only model-uncertainty proxy.
@@ -174,7 +185,7 @@ These carry the findings of the independent audits (`reports/audit_*.md`). Audit
 
 Sample size and uncertainty. There are 63 MSI-H patients (about 13 per fold). CIs capture patient resampling only, not fold-resampling variance. All genomics models share one fold seed. Differences of a few hundredths in AUROC are not detectable.
 
-One data source, no external validation. All images and genomics are TCGA. CPTAC external validation was not done, so nothing here shows the models work outside TCGA. Phikon was pre-trained on TCGA slides, so its gains may reflect exposure to this cohort. Site and stain shift is a real problem within TCGA already: leave-site-out falls to 0.606 for ABMIL and 0.714 for tile-mean.
+One development data source. All training and the main results are TCGA. The one external check (CPTAC-COAD, image-only, 62 patients) showed no detectable transfer, so nothing here shows the models work outside TCGA; genomics was not externally validated. Phikon was pre-trained on TCGA slides, so its gains may reflect exposure to this cohort. Site and stain shift is a real problem within TCGA already: leave-site-out falls to 0.606 for ABMIL and 0.714 for tile-mean.
 
 Post hoc ABMIL configuration. The plan fixed ABMIL as the primary aggregator but not its hyperparameters. I saw image-only results first (the first config scored 0.630, a nested-tuned grid 0.706), then fixed the declared config before any fusion result. A brief mislabelling of tile-mean as the primary in the status notes was reverted within 30 minutes. 0.680 and 0.699 are therefore optimistic by selection, and the 0.706 nested number is optimistic because the grid was designed after seeing outer-fold results. I did not test how sensitive the fusion null is to the ABMIL configuration, beyond the tile-mean and Phikon fusions, which are also indistinguishable from genomics alone.
 
@@ -192,7 +203,7 @@ Reproducibility of caches. Features are reproduced numerically, not bitwise: re-
 
 Explanations. Attention is not shown faithful. The galleries are not heatmaps; slide-overlay heatmaps were not produced. The image model is weak (0.680), which limits every image explanation. The panel gene provenance and the explanation GPU pipeline were not re-verified by the audit.
 
-Clinical use. Nothing here supports a clinical claim. Strict genomics at 0.931 depends on proxies, the image model is weak and does not transfer across sites, and there is no external test.
+Clinical use. Nothing here supports a clinical claim. Strict genomics at 0.931 depends on proxies, the image model is weak and showed no detectable transfer to CPTAC or across sites.
 
 ## Reproducibility
 

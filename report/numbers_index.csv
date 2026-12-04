@@ -358,3 +358,13 @@ number,claim,source_file,source_key
 0.909,random-24 removal mean AUROC,reports/phase4b/random24_control.csv,random draws mean
 0.861,random-24 removal 2.5th percentile,reports/phase4b/random24_control.csv,random draws p2.5
 0.950,random-24 removal 97.5th percentile,reports/phase4b/random24_control.csv,random draws p97.5
+0.515,CPTAC ABMIL seed-mean AUROC,reports/phase6_external/metrics.json,ABMIL_seedmean.auroc
+0.332,CPTAC ABMIL AUROC CI low,reports/phase6_external/metrics.json,ABMIL_seedmean.auroc_lo
+0.702,CPTAC ABMIL AUROC CI high,reports/phase6_external/metrics.json,ABMIL_seedmean.auroc_hi
+0.451,CPTAC tile-mean AUROC,reports/phase6_external/metrics.json,tilemean.auroc
+0.277,CPTAC tile-mean AUROC CI low,reports/phase6_external/metrics.json,tilemean.auroc_lo
+0.625,CPTAC tile-mean AUROC CI high,reports/phase6_external/metrics.json,tilemean.auroc_hi
+0.260,CPTAC ABMIL AUPRC,reports/phase6_external/metrics.json,ABMIL_seedmean.auprc
+0.237,CPTAC tile-mean AUPRC,reports/phase6_external/metrics.json,tilemean.auprc
+0.283,mean abs feature z-shift CPTAC vs TCGA,reports/phase6_external/shift.json,feature_shift_mean_abs_z.cptac_vs_tcga
+0.180,max single-TCGA-site feature shift,reports/phase6_external/shift.json,feature_shift_mean_abs_z.tcga_site_max

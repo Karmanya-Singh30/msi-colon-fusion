@@ -2,7 +2,7 @@
 
 Research code on public, de-identified TCGA data. **Not for clinical use.**
 
-Question: do H&E tiles, tumour genomics, or both predict MSI-H vs MSS status in colorectal cancer, and how much of the apparent performance is leakage or proxy signal? Cohort: 423 patients, only 63 MSI-H, so every interval is wide. All data are TCGA; **CPTAC external validation was not done.** Full write-up: `report/report.md`. Plan and pre-registered design: `PLAN.md`.
+Question: do H&E tiles, tumour genomics, or both predict MSI-H vs MSS status in colorectal cancer, and how much of the apparent performance is leakage or proxy signal? Cohort: 423 patients, only 63 MSI-H, so every interval is wide. All development data are TCGA; an exploratory image-only external check on CPTAC-COAD (62 patients, 14 MSI-H) found no detectable transfer (ABMIL AUROC 0.515 [0.332, 0.702]).md`. Plan and pre-registered design: `PLAN.md`.
 
 ## Headline results
 
@@ -81,7 +81,7 @@ Nothing under `D:\Data\msi-colon` is in git (zips, tiles, feature caches, tables
 
 ## Limitations
 
-See the Limitations section of `report/report.md` and the audits in `reports/audit_*.md`. In short: 63 MSI-H patients, one data source (TCGA), no external validation, ABMIL hyperparameters fixed after image-only results, "strict" genomics still carries MSI/hypermutation proxies, attention is not shown faithful, per-site AUROCs on few positives are anecdotal, and the independent audits of every phase are in `reports/audit_*.md` (Phases 2 and 3 failed twice before passing in round 3).
+See the Limitations section of `report/report.md` and the audits in `reports/audit_*.md`. In short: 63 MSI-H patients, one development data source (TCGA; the only external check, image-only on CPTAC, showed no detectable transfer), ABMIL hyperparameters fixed after image-only results, "strict" genomics still carries MSI/hypermutation proxies, attention is not shown faithful, per-site AUROCs on few positives are anecdotal, and the independent audits of every phase are in `reports/audit_*.md` (Phases 2 and 3 failed twice before passing in round 3).
 
 ## Licence
 
