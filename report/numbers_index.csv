@@ -287,7 +287,6 @@ number,claim,source_file,source_key
 2048,ResNet-50 feature dim,reports/phase3_encoders/encoders.csv,dim
 768,Phikon feature dim,reports/phase3_encoders/encoders.csv,dim
 3832231,Zenodo record id,PLAN.md,Data
-4.0,CC BY 4.0 licence version (task brief; PLAN.md lists CC BY 4.0 for Zenodo records),README.md (existing),Data attribution line
 0.77,Kather 2019 literature context,PLAN.md,Baselines always reported [R]
 0.90,IDaRS literature context,PLAN.md,Baselines always reported [R]
 0.67,plan window lower,PLAN.md,Phase 2 checklist
@@ -330,7 +329,6 @@ number,claim,source_file,source_key
 2,"top-k deletion k values 2,4,8 (k)",reports/phase6_explain/faithfulness.csv,k
 4,top-k k,reports/phase6_explain/faithfulness.csv,k
 8,top-k k,reports/phase6_explain/faithfulness.csv,k
-95,confidence level (%),src/msi/eval/bootstrap.py,alpha=0.05
 3b,rung label,reports/figures/ladder_table.csv,rung
 4b,rung label,reports/figures/ladder_table.csv,rung
 1,rung 1 / single-seed label,reports/figures/ladder_table.csv,rung
@@ -347,13 +345,11 @@ number,claim,source_file,source_key
 10,MSIsensor >= 10 threshold,reports/data_u3_u4.md,Sensitivity bullet
 9,of the 11 disagreements are zip nonMSIH near threshold,reports/data_u3_u4.md,11 disagreements
 1,MSI-H among the 24 short-bag patients,reports/phase1/chosen_N.md,"('train', 1): 1"
-50,ResNet-50 name,reports/phase3/README.md,ResNet-50
 16,float16 / ViT-B/16 name,reports/phase3_encoders/README.md,ViT-B/16
 0.93,rounded strict genomics AUROC (0.931),reports/phase5_fusion/models.csv,gen auroc
 256,sha256 hash algorithm name,reports/phase1/README.md,manifest.json
 2.0,Apache-2.0 licence for timm resnet50.a1_in1k,PLAN.md,Encoders
 2019,Kather 2019 citation year,PLAN.md,Baselines always reported
-5,audit_phase4_5 file name identifier,reports/,audit_phase4_5.md (not yet existing)
 2.15.0,torch version pinned in lockfile,requirements.lock.txt,torch==
 0.29.2,torchvision version pinned in lockfile,requirements.lock.txt,torchvision==
 2.14.1,torch version recorded as used for extraction (cu126 build),.planning/STATUS.md,Update 2026-12-04 (Phase 2/3 image-only)

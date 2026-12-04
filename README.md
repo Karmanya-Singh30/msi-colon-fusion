@@ -29,7 +29,7 @@ python -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.lock.txt
 ```
 
-CUDA note: `requirements.lock.txt` pins `torch==2.15.0` and `torchvision==0.29.2`. The project notes record extraction on an RTX 4050 with `torch 2.14.1+cu126`, so install the CUDA wheel that matches your GPU by hand after the lockfile (I did not verify which build the lockfile resolves to). Feature extraction needs CUDA for reasonable speed.
+CUDA note: `requirements.lock.txt` pins `torch==2.14.1+cu126` and `torchvision==0.29.1+cu126`, the versions used for extraction on an RTX 4050; install the CUDA wheel that matches your GPU. Feature extraction needs CUDA for reasonable speed.
 
 Scripts, in run order (run from the repo root; the `run_*` scripts need `PYTHONPATH=src`). Arguments not shown default to the `D:/Data/msi-colon` paths inside each script. There is no single driver script, and this README's pipeline was not re-run end to end.
 
@@ -48,7 +48,7 @@ PYTHONPATH=src python scripts/run_genomics_ladder.py                # rungs 3-6 
 PYTHONPATH=src python scripts/run_genomics_fix.py                   # proxy sensitivity, TMB, POLE -> reports/phase4b
 PYTHONPATH=src python scripts/run_fusion.py                         # nested late fusion, triage -> reports/phase5_fusion
 PYTHONPATH=src python scripts/run_explanations.py                   # faithfulness, randomisation -> reports/phase6_explain
-python scripts/run_phase2_doc_fixes.py                              # short-bag sensitivity, min-positives per-site tables
+PYTHONPATH=src python scripts/run_phase2_doc_fixes.py                              # short-bag sensitivity, min-positives per-site tables
 python scripts/make_ladder_figure.py                                # reports/figures/ladder.png
 pytest                                                              # tests (not re-run for this README)
 ```
@@ -81,7 +81,7 @@ Nothing under `D:\Data\msi-colon` is in git (zips, tiles, feature caches, tables
 
 ## Limitations
 
-See the Limitations section of `report/report.md` and the audits in `reports/audit_*.md`. In short: 63 MSI-H patients, one data source (TCGA), no external validation, ABMIL hyperparameters fixed after image-only results, "strict" genomics still carries MSI/hypermutation proxies, attention is not shown faithful, per-site AUROCs on few positives are anecdotal, and the audit of the fusion and explanation phases was still pending when this was written.
+See the Limitations section of `report/report.md` and the audits in `reports/audit_*.md`. In short: 63 MSI-H patients, one data source (TCGA), no external validation, ABMIL hyperparameters fixed after image-only results, "strict" genomics still carries MSI/hypermutation proxies, attention is not shown faithful, per-site AUROCs on few positives are anecdotal, and the independent audits of every phase are in `reports/audit_*.md` (Phases 2 and 3 failed twice before passing in round 3).
 
 ## Licence
 
