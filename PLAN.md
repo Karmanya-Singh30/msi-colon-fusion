@@ -63,7 +63,7 @@ Late fusion of image OOF score and genomic OOF score by a small logistic stack (
 2. POLE test: patients with POLE exonuclease-domain mutations, usually MSS but hypermutated [K]; descriptive only if n < 5.
 3. Immune link: patient-level, does the image score carry immune-gene signal (CD8A, GZMB, PD-L1 pathway) beyond the MSI label (residualised)? Tiles have no expression, so this is patient-level only.
 4. Encoder benchmark on identical splits.
-5. Uncertainty-aware triage: ensemble variance plus attention entropy, risk-coverage curve, tests saved at fixed sensitivity.
+5. Uncertainty-aware triage: repeat-to-repeat score variance (no ensemble was built) plus attention entropy, risk-coverage curve, tests saved at fixed sensitivity.
 Stretch: MCAT-style fusion, CONCH text probe. Cut: self-supervised pretraining.
 
 ## 2. Unknowns, each with a named check and a fallback
