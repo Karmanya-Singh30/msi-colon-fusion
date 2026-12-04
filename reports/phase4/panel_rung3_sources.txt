@@ -1,0 +1,15 @@
+Rung 3 curated driver-gene panel (binary: any non-silent coding mutation in the gene). Source: src/msi/genomics/panel.py
+Genes (40): APC TP53 KRAS NRAS PIK3CA PIK3R1 PTEN AKT1 FBXW7 SMAD4 SMAD2 SMAD3 TGFBR2 ACVR2A BMPR2 CTNNB1 TCF7L2 AMER1
+SOX9 ARID1A ATM RNF43 AXIN2 POLE POLD1 ERBB2 ERBB3 EGFR GNAS KMT2D KMT2C ZFHX3 B2M JAK1 CASP8 ELF3 CDK8 BCL9 MAP2K1 NF1
+
+Provenance (honest): assembled from memory of (1) the TCGA colorectal marker paper, Nature 2012;487:330, significantly
+mutated genes; (2) Pan-Cancer Atlas colorectal driver calls; (3) standard CRC pathways (WNT, RAS/MAPK, PI3K, TGF-beta,
+TP53, polymerase proofreading, chromatin). It was NOT re-checked against those papers in this session. It was fixed
+before any model result was seen and not edited afterwards.
+
+Excluded by the plan: MLH1 MSH2 MSH6 PMS2 BRAF (rung 5 adds BRAF back), TMB/total counts, MANTIS, MSIsensor, indel counts.
+Excluded by choice (beyond the plan): MSH3 MLH3 PMS1 (other mismatch-repair genes, direct MMR proxies).
+Allowed on purpose: POLE, POLD1.
+
+Caveat: ACVR2A, TGFBR2, RNF43, B2M, JAK1, CASP8, ELF3, BMPR2 and others carry coding-microsatellite frameshifts that are
+common in MSI-H tumours, so this panel can still carry MSI signal. "Strict" means no label-defining feature, not no proxy.

@@ -1,0 +1,31 @@
+{
+ "n_patients": 423,
+ "n_msih": 63,
+ "repeats": 3,
+ "pole": {
+  "n_pole_mutant": 28,
+  "n_msih": 16,
+  "n_mss": 12,
+  "mss_pole_mean_score": {
+   "r3_lr": 0.6622806390114218,
+   "r4_lr": 0.3569966570981668,
+   "r6_lr": 0.5135861122393901
+  },
+  "mss_nonpole_mean_score": {
+   "r3_lr": 0.27956689979833016,
+   "r4_lr": 0.09397911357668481,
+   "r6_lr": 0.060143639025624564
+  },
+  "mss_pole_median_log1p_tmb": 8.288747501537312,
+  "mss_nonpole_median_log1p_tmb": 4.61512051684126
+ },
+ "n_expr_candidates": 20505,
+ "expr_genes_dropped_by_guard": [
+  "BRAF",
+  "ID2",
+  "MLH1",
+  "MSH2",
+  "MSH6",
+  "PMS2"
+ ]
+}

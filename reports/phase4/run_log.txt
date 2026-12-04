@@ -1,0 +1,62 @@
+rung 3: 40 features; forbidden flagged: 0
+rung 4: 20505 features; forbidden flagged: 0
+rung 5: 41 features; forbidden flagged: 1
+rung 6: 49 features; forbidden flagged: 9
+[Parallel(n_jobs=12)]: Using backend LokyBackend with 12 concurrent workers.
+[Parallel(n_jobs=12)]: Done  48 tasks      | elapsed:   56.5s
+[Parallel(n_jobs=12)]: Done 138 tasks      | elapsed:  2.7min
+[Parallel(n_jobs=12)]: Done 210 out of 210 | elapsed:  4.4min finished
+             model                rung  auroc  auroc_lo  auroc_hi  auprc  auprc_lo  auprc_hi  sens90  sens90_lo  sens90_hi
+0   primary_strict  3/4 inner-selected  0.945     0.897     0.982  0.825     0.716     0.922   0.937      0.857      0.985
+1          r3_enet                   3  0.946     0.905     0.979  0.790     0.676     0.892   0.873      0.785      0.972
+2           r3_hgb                   3  0.950     0.909     0.978  0.778     0.660     0.901   0.873      0.783      0.965
+3            r3_lr                   3  0.931     0.884     0.969  0.744     0.621     0.861   0.905      0.821      0.970
+4          r4_enet                   4  0.945     0.888     0.989  0.907     0.843     0.959   0.952      0.879      1.000
+5           r4_hgb                   4  0.946     0.902     0.980  0.860     0.786     0.923   0.905      0.803      0.967
+6            r4_lr                   4  0.946     0.890     0.989  0.903     0.830     0.960   0.937      0.867      0.985
+7           r4f_lr                   4  0.968     0.918     0.999  0.967     0.922     0.997   0.968      0.917      1.000
+8          r5_enet                   5  0.936     0.888     0.973  0.786     0.668     0.891   0.857      0.758      0.940
+9           r5_hgb                   5  0.949     0.907     0.978  0.796     0.678     0.906   0.873      0.791      0.964
+10           r5_lr                   5  0.941     0.896     0.975  0.762     0.644     0.878   0.905      0.825      0.970
+11         r6_enet                   6  0.962     0.918     0.993  0.889     0.806     0.958   0.968      0.917      1.000
+12          r6_hgb                   6  0.968     0.924     0.998  0.956     0.907     0.990   0.952      0.889      1.000
+13           r6_lr                   6  0.973     0.942     0.992  0.894     0.813     0.956   0.968      0.907      1.000
+                 A        B   diff     lo     hi  p_le_0
+0            r6_lr    r3_lr  0.042  0.007  0.086   0.006
+1            r5_lr    r3_lr  0.010 -0.005  0.032   0.161
+2            r4_lr    r3_lr  0.015 -0.047  0.075   0.324
+3            r6_lr    r4_lr  0.027 -0.004  0.073   0.062
+4   primary_strict    r3_lr  0.014 -0.041  0.069   0.312
+5   primary_strict    r4_lr -0.001 -0.033  0.034   0.525
+6           r4f_lr    r4_lr  0.022 -0.002  0.060   0.043
+7           r6_hgb   r3_hgb  0.018 -0.014  0.045   0.120
+8           r5_hgb   r3_hgb -0.001 -0.009  0.006   0.656
+9           r4_hgb   r3_hgb -0.004 -0.030  0.019   0.597
+10         r6_enet  r3_enet  0.016 -0.027  0.060   0.238
+11          r6_hgb    r3_lr  0.037 -0.012  0.092   0.072
+             model  spearman_all  spearman_MSS  spearman_MSIH  auroc_raw  auroc_resid  resid_lo  resid_hi  drop_diff_vs_raw
+0  TMB_log1p alone           NaN           NaN            NaN      0.964          NaN       NaN       NaN               NaN
+1            r3_lr         0.435         0.146          0.585      0.931        0.623     0.519     0.718             0.308
+2            r4_lr         0.512         0.262          0.423      0.946        0.814     0.735     0.885             0.132
+3           r4f_lr         0.516         0.250          0.403      0.968        0.887     0.820     0.946             0.081
+4            r5_lr         0.473         0.193          0.639      0.941        0.639     0.540     0.735             0.301
+5   primary_strict         0.447         0.154          0.505      0.945        0.716     0.637     0.791             0.229
+6           r3_hgb         0.440         0.127          0.518      0.950        0.730     0.645     0.814             0.220
+7           r4_hgb         0.440         0.152          0.218      0.946        0.760     0.669     0.841             0.186
+{
+ "n_pole_mutant": 28,
+ "n_msih": 16,
+ "n_mss": 12,
+ "mss_pole_mean_score": {
+  "r3_lr": 0.6622806390114218,
+  "r4_lr": 0.3569966570981668,
+  "r6_lr": 0.5135861122393901
+ },
+ "mss_nonpole_mean_score": {
+  "r3_lr": 0.27956689979833016,
+  "r4_lr": 0.09397911357668481,
+  "r6_lr": 0.060143639025624564
+ },
+ "mss_pole_median_log1p_tmb": 8.288747501537312,
+ "mss_nonpole_median_log1p_tmb": 4.61512051684126
+}
