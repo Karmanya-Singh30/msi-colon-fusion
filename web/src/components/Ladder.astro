@@ -1,0 +1,45 @@
+---
+import { ladder, random24 } from '../data/results.js';
+const W = 830, L = 300, R = 742, ROW = 56, TOP = 30;
+const x = (v) => L + ((v - 0.5) / 0.5) * (R - L);
+const H = TOP + ladder.length * ROW + 18;
+const ticks = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+const f = (v) => v.toFixed(3);
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ladder-t ladder-d">
+    <title id="ladder-t">Leakage ladder: AUROC with 95% interval for each rung</title>
+    <desc id="ladder-d">Horizontal beds from chance (0.5) to the AUROC of each rung. A tile-level split scores 0.901 against 0.718 at patient level. Strict genomics scores 0.931, 0.844 without 24 MSI-prone genes. The forbidden control scores 0.973.</desc>
+    <defs>
+      <pattern id="p-leak" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--leak-soft)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--leak)" stroke-width="2.4"/></pattern>
+      <pattern id="p-honest" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" fill="var(--honest-soft)"/><line x1="0" y1="3" x2="6" y2="3" stroke="var(--honest)" stroke-width="1.6"/></pattern>
+      <pattern id="p-strict" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="var(--strict-soft)"/><circle cx="2" cy="2" r="1.1" fill="var(--strict)"/><circle cx="5.5" cy="5.5" r="1.1" fill="var(--strict)"/></pattern>
+      <pattern id="p-forbidden" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="var(--forbid-soft)"/><path d="M0 0L7 7M7 0L0 7" stroke="var(--forbid)" stroke-width="1.2"/></pattern>
+      <pattern id="p-proxy" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--strict-soft)"/><circle cx="2.5" cy="2.5" r="1.1" fill="var(--strict)" opacity=".55"/></pattern>
+    </defs>
+    {ticks.map((t) => (<g>
+      <line class="grid" x1={x(t)} x2={x(t)} y1={TOP - 6} y2={H - 14}/>
+      <text class="tick" x={x(t)} y={TOP - 12} text-anchor="middle">{t.toFixed(1)}</text>
+    </g>))}
+    <line class="chance" x1={x(0.5)} x2={x(0.5)} y1={TOP - 6} y2={H - 14}/>
+    {ladder.map((r, i) => {
+      const y = TOP + i * ROW, cy = y + 24;
+      const fill = { leak: 'p-leak', honest: 'p-honest', strict: 'p-strict', proxy: 'p-proxy', forbidden: 'p-forbidden', single: 'p-forbidden' }[r.kind];
+      return (<g class={`rung rung-${r.kind}`}>
+        <text class="rl" x="0" y={cy - 4}>{r.label}</text>
+        {r.note && <text class="rn" x="0" y={cy + 12}>{r.note}</text>}
+        <rect class="bed" x={x(0.5)} y={y + 6} width={x(r.est) - x(0.5)} height="36" fill={`url(#${fill})`} stroke="var(--ink)" stroke-width={r.posthoc ? 1 : 1.6} stroke-dasharray={r.posthoc ? '4 3' : null}/>
+        {r.lo !== null && <g class="ci"><line x1={x(r.lo)} x2={x(r.hi)} y1={cy} y2={cy}/><line x1={x(r.lo)} x2={x(r.lo)} y1={cy - 6} y2={cy + 6}/><line x1={x(r.hi)} x2={x(r.hi)} y1={cy - 6} y2={cy + 6}/></g>}
+        <text class="val" x={R + 12} y={cy + 5}>{f(r.est)}</text>
+      </g>);
+    })}
+    {/* random-24 control, drawn on the rung 3b row */}
+    {(() => { const y = TOP + 3 * ROW; return (<g class="rand">
+      <rect x={x(random24.lo)} y={y + 1} width={x(random24.hi) - x(random24.lo)} height="5" fill="var(--ink)" opacity=".16"/>
+      <line x1={x(random24.mean)} x2={x(random24.mean)} y1={y - 2} y2={y + 9} stroke="var(--ink)" stroke-width="1.5"/>
+    </g>); })()}
+  </svg>
+  <figcaption>
+    AUROC with 95% bootstrap interval (whisker). Hatch is leakage, dashes the honest image result, dots strict genomics, crosses the forbidden control. Dashed bed outline: defined after seeing results. The grey band above rung 3 without 24 genes is where removing 24 <em>random</em> genes lands (mean {f(random24.mean)}, 2.5th to 97.5th percentile {f(random24.lo)} to {f(random24.hi)}). Rungs 1 and 2 are single-seed.
+  </figcaption>
+</figure>

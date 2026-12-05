@@ -1,0 +1,139 @@
+---
+import '@fontsource-variable/source-serif-4';
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '../styles/log.css';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { marked } from 'marked';
+import Ladder from '../components/Ladder.astro';
+import Forest from '../components/Forest.astro';
+import { header, decay, fusion, faith } from '../data/results.js';
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+marked.use({ renderer: { heading({ tokens, depth }) {
+  const text = this.parser.parseInline(tokens);
+  return `<h${depth} id="${slug(text.replace(/<[^>]+>/g, ''))}">${text}</h${depth}>\n`;
+} } });
+
+let md = readFileSync(fileURLToPath(new URL('../../../report/report.md', import.meta.url)), 'utf8');
+const title = md.match(/^# (.+)$/m)[1];
+md = md.replace(/^# .+\n/, '').replace(/^DRAFT\..*\n/m, '')
+  .replace(/!\[Leakage ladder\]\(figures\/ladder\.png\)\n+\*Figure 1\.[^\n]*\n/, '');
+const body = marked.parse(md);
+
+const stops = [
+  ['answer', 'Answer'], ['ladder', 'Ladder'], ['proxy', 'Proxy'], ['decay', 'Image'],
+  ['fusion', 'Fusion'], ['attention', 'Attention'], ['report', 'Report'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content="A MSI-H versus MSS colorectal cancer study that measures its own leakage and proxy inflation. Research code, not for clinical use." />
+</head>
+<body>
+  <nav class="rail" aria-label="Sections">
+    <p class="rail-title">Depth</p>
+    <ol>
+      {stops.map(([id, name]) => <li><a href={`#${id}`} data-stop={id}>{name}</a></li>)}
+      <span class="ruler" aria-hidden="true"></span><span class="bit" id="bit" aria-hidden="true"></span>
+    </ol>
+    <p class="depth"><span id="pct">0</span>%<small>of log</small></p>
+  </nav>
+
+  <main>
+    <div class="sheet">
+      <header class="logheader" id="answer">
+        <h1>{title}</h1>
+        <dl class="hdr">
+          {header.map(([k, v]) => <div class={k === 'Remarks' ? 'remarks' : ''}><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </header>
+
+      <section class="answer" aria-label="Short answer">
+        <div>
+          <p class="lead">Strict genomics separates MSI-H from MSS well, with an AUROC of 0.931. Part of that is hypermutation arriving through features that were not on the exclusion list. Histology adds nothing detectable on top of it.</p>
+          <p>The image model alone is weak (0.680) and shows no detectable transfer to CPTAC-COAD (0.515 [0.332, 0.702]). Attention maps fail the faithfulness test, so no explanatory claim is made from them. With 63 MSI-H patients every interval is wide, and a null here is an absence of evidence, not proof of absence.</p>
+          <p>Scroll down the log: each section is a layer of the same question, how much of a good-looking number is signal.</p>
+        </div>
+      </section>
+
+      <section class="formation" id="ladder">
+        <h2>The ladder: leakage and proxies inflate the same data</h2>
+        <div class="prose"><p>Splitting tiles at random instead of patients lifts the same simple classifier from 0.718 to 0.901. The genomics rungs sit high, and the forbidden control that adds TMB and mismatch-repair genes on purpose adds little over them, which is the first sign that the strict rungs already carry that signal.</p></div>
+        <Ladder />
+      </section>
+
+      <section class="formation" id="proxy">
+        <h2>Strict is not proxy-free</h2>
+        <div class="prose">
+          <p>Removing 24 MSI-prone genes from the strict panel drops it from 0.931 to 0.844 (difference -0.087 [-0.160, -0.021]). Removing 24 random genes costs far less, about 0.02 on average, and only 1 of 200 draws fell as low. The gene list was chosen post hoc and from memory, so this is a loose control, and one auditor's run reached 0.809, so 0.844 is not a floor.</p>
+          <p>TMB alone scores 0.964, higher than the main strict models. Residualising rung 3 on TMB lowers it to 0.623, a lower bound, not an attribution, since TMB is itself a consequence of MSI status.</p>
+        </div>
+      </section>
+
+      <section class="formation" id="decay">
+        <h2>The image model gets worse the further it travels</h2>
+        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p></div>
+        <Forest rows={decay} domain={[0.3, 0.8]} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8]} ref={0.5} refLabel="chance"
+          title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5."
+          caption="ABMIL, declared configuration. CPTAC: 62 patients, 14 MSI-H, applied once without tuning. Tile-mean logistic scored 0.451 [0.277, 0.625] there." />
+      </section>
+
+      <section class="formation" id="fusion">
+        <h2>Fusion adds nothing detectable over genomics</h2>
+        <div class="prose"><p>The pre-registered comparison is positive but says little: any model that adds genomics to a weak image model beats the image model. The informative row is the first. Its interval excludes gains larger than about 0.016, though with 63 positives a small gain would be undetectable.</p></div>
+        <Forest rows={fusion} domain={[-0.05, 0.35]} ticks={[-0.05, 0, 0.1, 0.2, 0.3]} ref={0} refLabel="no difference"
+          title="Paired AUROC differences for fusion" desc="Fusion minus genomics alone is -0.003 with interval -0.023 to 0.016, spanning zero. Fusion minus image-only is 0.248."
+          caption="Paired bootstrap over 423 patients, difference in AUROC, 95% interval." />
+      </section>
+
+      <section class="formation" id="attention">
+        <h2>Attention fails the faithfulness test</h2>
+        <div class="prose"><p>The test passes only if deleting random tiles beats deleting the most-attended tiles with a lower bound above zero, at every k. Attention does not: deleting the two most-attended tiles raised AUROC from 0.680 to 0.771. Signed integrated gradients pass, but that is a different attribution and close to tautological, and it was not the pre-registered criterion.</p></div>
+        <Forest rows={faith} domain={[-0.15, 0.15]} ticks={[-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15]} ref={0} refLabel="faithful needs a lower bound right of this line"
+          title="Faithfulness test by attribution method" desc="Random minus top-k deletion AUROC. Attention intervals include or fall below zero at every k; signed integrated gradients lie above zero."
+          caption="Random-tile deletion AUROC minus top-k deletion AUROC, 5 seeds, 95% paired bootstrap interval." />
+        <div class="plates">
+          <figure><img src="figures/gallery_top_tiles.png" alt="Highest and lowest attention tiles for six patients" loading="lazy" /><figcaption>Highest and lowest attention tiles for six patients chosen by rule (extreme scores). Attention failed the faithfulness test; these show only what the model attended to.</figcaption></figure>
+          <figure><img src="figures/tile_map.png" alt="Sparse tile coordinate map" loading="lazy" /><figcaption>Sparse tile coordinate map, not a slide-overlay heatmap.</figcaption></figure>
+          <figure><img src="figures/slide_montage.jpg" alt="The 62 CPTAC slides with tissue mask and tile centres" loading="lazy" /><figcaption>The 62 CPTAC slides with tissue mask (green) and accepted tile centres, inspected before any model score.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="formation report" id="report">
+        <h2>Full report</h2>
+        <div set:html={body} />
+      </section>
+
+      <footer>Local build. Source: report/report.md. Numbers in the charts are checked against it at build time. Research code on public, de-identified data; not validated for, and must not be used for, clinical decisions.</footer>
+    </div>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var links = [].slice.call(document.querySelectorAll('[data-stop]'));
+      var bit = document.getElementById('bit'), pct = document.getElementById('pct');
+      var track = bit.parentElement;
+      function update() {
+        var h = document.documentElement.scrollHeight - innerHeight;
+        var p = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0;
+        pct.textContent = Math.round(p * 100);
+        bit.style.setProperty('--depth', (p * (track.clientHeight - 18)).toFixed(1));
+        var cur = links[0];
+        links.forEach(function (a) {
+          var el = document.getElementById(a.dataset.stop);
+          if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = a;
+        });
+        links.forEach(function (a) { a.setAttribute('aria-current', a === cur ? 'true' : 'false'); });
+      }
+      addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+    })();
+  </script>
+</body>
+</html>

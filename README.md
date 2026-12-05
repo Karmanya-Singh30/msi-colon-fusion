@@ -85,3 +85,13 @@ See the Limitations section of `report/report.md` and the audits in `reports/aud
 
 ## License
 Code is MIT (see `LICENSE`). Data and model weights keep their own licences: Zenodo 3832231 (CC BY 4.0), TCGA/CPTAC data terms, timm `resnet50.a1_in1k` (Apache-2.0), `owkin/phikon` (Owkin non-commercial licence).
+
+## Results website (local only)
+
+`web/` is an Astro site that renders `report/report.md` with native charts (leakage ladder, image-model decay, fusion and faithfulness intervals). Chart numbers live in `web/src/data/results.js` and `npm run build` fails if any is missing from the report.
+
+```powershell
+cd web; npm install; npm run build; npm run preview   # http://localhost:4321
+```
+
+The older single-file `site/index.html` (built by `scripts/build_site.py`) still works from a folder. Neither is deployed.

@@ -1,0 +1,38 @@
+---
+const { rows, domain, ticks, ref = null, refLabel = '', title, desc, caption = '' } = Astro.props;
+const W = 900, L = 300, R = 660, ROW = 54, TOP = 34;
+const x = (v) => L + ((v - domain[0]) / (domain[1] - domain[0])) * (R - L);
+const H = TOP + rows.length * ROW + 10;
+const f = (v) => (v > 0 && ref === 0 ? '+' : '') + v.toFixed(3);
+const id = title.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t ${id}-d`}>
+    <title id={`${id}-t`}>{title}</title>
+    <desc id={`${id}-d`}>{desc}</desc>
+    {ticks.map((t) => (<g>
+      <line class="grid" x1={x(t)} x2={x(t)} y1={TOP - 6} y2={H - 8}/>
+      <text class="tick" x={x(t)} y={TOP - 14} text-anchor="middle">{ref === 0 && t > 0 ? '+' : ''}{t.toFixed(2).replace(/\.?0+$/, '') || '0'}</text>
+    </g>))}
+    {ref !== null && (<g>
+      <line class="refline" x1={x(ref)} x2={x(ref)} y1={TOP - 6} y2={H - 8}/>
+      <text class="reftxt" x={x(ref) + 5} y={H - 12}>{refLabel}</text>
+    </g>)}
+    {rows.map((r, i) => {
+      const y = TOP + i * ROW, cy = y + 22;
+      const cls = r.kind ?? 'plain';
+      return (<g class={`frow frow-${cls}`}>
+        <text class="rl" x="0" y={cy - 3}>{r.label}</text>
+        {r.note && <text class="rn" x="0" y={cy + 13}>{r.note}</text>}
+        <g class="ci" style={`--ox:${x(r.est)}px`}>
+          <line x1={x(r.lo)} x2={x(r.hi)} y1={cy} y2={cy}/>
+          <line x1={x(r.lo)} x2={x(r.lo)} y1={cy - 7} y2={cy + 7}/>
+          <line x1={x(r.hi)} x2={x(r.hi)} y1={cy - 7} y2={cy + 7}/>
+        </g>
+        <rect class="pt" x={x(r.est) - 6} y={cy - 6} width="12" height="12"/>
+        <text class="val" x={R + 14} y={cy + 4}>{f(r.est)} [{r.lo.toFixed(3)}, {r.hi.toFixed(3)}]</text>
+      </g>);
+    })}
+  </svg>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
