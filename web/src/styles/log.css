@@ -14,7 +14,8 @@
   --forbid-soft: oklch(0.93 0.09 90);
   --serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
   --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rail: 148px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
@@ -30,7 +31,36 @@ a { color: var(--honest); text-underline-offset: 0.2em; text-decoration-thicknes
 a:hover { color: var(--ink); }
 .sr { position: absolute; left: -9999px; }
 
-main { }
+/* depth rail */
+.rail {
+  position: fixed; inset: 0 auto 0 0; width: var(--rail); padding: 1.25rem 0 1.25rem 1rem;
+  font: 500 0.95rem/1.2 var(--cond); letter-spacing: 0.04em; text-transform: uppercase;
+  border-right: 2px solid var(--ink); background: var(--ground); z-index: 5;
+  display: flex; flex-direction: column;
+}
+.rail-title { font-size: 0.8rem; color: var(--ink-2); margin: 0 0 1rem; }
+.rail ol { list-style: none; margin: 0; padding: 0; position: relative; flex: 1; }
+.rail li a {
+  display: block; padding: 0.5rem 0.5rem 0.5rem 0; color: var(--ink-2); text-decoration: none;
+  border-top: 1px solid var(--grid);
+}
+.rail li a[aria-current='true'] { color: var(--ink); font-weight: 700; }
+.rail li a:hover { color: var(--ink); }
+.ruler {
+  position: absolute; right: -2px; top: 0; bottom: 0; width: 14px;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 12px);
+  -webkit-mask: linear-gradient(to left, #000 0 14px, transparent 14px); pointer-events: none;
+}
+.ruler::before { content: ''; position: absolute; inset: 0 0 0 auto; width: 2px; background: var(--ink); }
+.bit {
+  position: absolute; right: -9px; top: 0; width: 18px; height: 18px; background: var(--leak);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%); transform: translateY(calc(var(--depth, 0) * 1px));
+  transition: transform 0.25s var(--ease);
+}
+.depth { margin: 0; font: 700 1.4rem/1 var(--cond); font-variant-numeric: tabular-nums; }
+.depth small { font-size: 0.75rem; color: var(--ink-2); display: block; letter-spacing: 0.06em; }
+
+main { margin-left: var(--rail); }
 .sheet { max-width: 1120px; padding: 0 clamp(1rem, 4vw, 3.5rem); margin: 0 auto; }
 
 /* log header */
@@ -77,6 +107,22 @@ main { }
 .rand { pointer-events: none; }
 .bed, .ci, .pt { transform-box: fill-box; }
 
+/* scroll-driven: beds grow, whiskers open, points land. Default state is fully drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bed { transform-origin: left center; animation: bed linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    .ci { transform-origin: var(--ox, 50%) 50%; animation: whisker linear both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+    .rung .ci { transform-origin: center; }
+    .pt { animation: land linear both; animation-timeline: view(); animation-range: entry 30% entry 100%; }
+    .rung-leak .bed { animation-range: entry 0% entry 60%; }
+    @keyframes bed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes whisker { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+    @keyframes land { from { transform: scale(0); } to { transform: scale(1); } }
+    .rail .bit { transition: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bit { transition: none; } }
+
 /* report body */
 .report h2 { font: 700 clamp(1.6rem, 3vw, 2.3rem)/1.05 var(--cond); text-transform: uppercase; margin: 3rem 0 0.8rem; max-width: 24ch; text-wrap: balance; border-top: 1px solid var(--ink); padding-top: 1.2rem; }
 .report h3 { font: 700 1.35rem/1.1 var(--cond); text-transform: uppercase; letter-spacing: 0.02em; margin: 2.2rem 0 0.6rem; }
@@ -97,8 +143,48 @@ main { }
 
 footer { border-top: 2px solid var(--ink); padding: 1.5rem 0 3rem; font-size: 0.92rem; color: var(--ink-2); }
 
+@media (max-width: 960px) {
+  :root { --rail: 0px; }
+  .rail { position: sticky; top: 0; inset: auto; width: auto; padding: 0.4rem 0.8rem; border-right: 0; border-bottom: 2px solid var(--ink); flex-direction: row; align-items: center; gap: 1rem; overflow-x: auto; }
+  .rail-title, .ruler, .bit, .depth { display: none; }
+  .rail ol { display: flex; gap: 1rem; flex: none; }
+  .rail li a { border-top: 0; white-space: nowrap; padding: 0.3rem 0; }
+  main { margin-left: 0; }
+  .answer, .cols { grid-template-columns: 1fr; gap: 1rem; }
+}
+
 @media (max-width: 700px) {
   .chart { overflow-x: auto; }
   .chart svg { min-width: 700px; }
   .chart figcaption { position: sticky; left: 0; }
 }
+
+/* hover readouts and caveat strips */
+.pick { outline-offset: 4px; }
+.pick:hover .bed, .pick:focus .bed, .pick:hover .pt, .pick:focus .pt { filter: brightness(0.92) saturate(1.2); }
+.readout { min-height: 2.6rem; margin: 0.6rem 0 0; padding: 0.5rem 0.8rem; border: 2px solid var(--ink); background: var(--ground-2); font: 600 1rem/1.35 var(--cond); max-width: 68ch; }
+.caveat { margin: 1.2rem 0 0; padding: 0.6rem 0.9rem; max-width: 68ch; background: var(--forbid-soft); border: 1px solid var(--ink); font-size: 0.95rem; line-height: 1.45; }
+.caveat b { font: 700 0.85rem var(--cond); text-transform: uppercase; letter-spacing: 0.08em; margin-right: 0.4rem; }
+.plates.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.theme { margin: 0.8rem 0 0; appearance: none; border: 1.5px solid var(--ink); background: var(--ground); color: var(--ink); font: 700 0.8rem/1 var(--cond); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.45rem 0.6rem; cursor: pointer; }
+.theme:hover { background: var(--ground-2); }
+@media (max-width: 960px) { .theme { margin: 0; flex: none; } }
+
+/* dark mode: same notebook, night ink */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: oklch(0.2 0.02 255);
+  --ground-2: oklch(0.26 0.025 255);
+  --ink: oklch(0.93 0.01 195);
+  --ink-2: oklch(0.75 0.02 220);
+  --grid: oklch(0.32 0.03 215);
+  --leak: oklch(0.72 0.17 40);
+  --leak-soft: oklch(0.3 0.07 35);
+  --honest: oklch(0.74 0.12 255);
+  --honest-soft: oklch(0.3 0.06 255);
+  --strict: oklch(0.76 0.13 155);
+  --strict-soft: oklch(0.29 0.06 155);
+  --forbid: oklch(0.8 0.12 85);
+  --forbid-soft: oklch(0.32 0.07 85);
+}
+html[data-theme='dark'] .plates img, html[data-theme='dark'] .report img { filter: brightness(0.9); }

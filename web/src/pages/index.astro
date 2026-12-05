@@ -4,14 +4,12 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import '../styles/log.css';
-import '../styles/v2.css';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import Ladder from '../components/Ladder.astro';
 import Forest from '../components/Forest.astro';
-import Backdrop from '../components/Backdrop.astro';
-import { decay, fusion, faith, proxy } from '../data/results.js';
+import { header, decay, fusion, faith, proxy } from '../data/results.js';
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 marked.use({ renderer: { heading({ tokens, depth }) {
@@ -19,14 +17,16 @@ marked.use({ renderer: { heading({ tokens, depth }) {
   return `<h${depth} id="${slug(text.replace(/<[^>]+>/g, ''))}">${text}</h${depth}>\n`;
 } } });
 
-let md = readFileSync(fileURLToPath(new URL('../../../report/report.md', import.meta.url)), 'utf8');
+let md = readFileSync(fileURLToPath(new URL('../../../report/report.md', import.meta.url)), 'utf8').replaceAll('\r\n', '\n');
 const title = md.match(/^# (.+)$/m)[1];
 md = md.replace(/^# .+\n/, '').replace(/^DRAFT\..*\n/m, '')
   .replace(/!\[Leakage ladder\]\(figures\/ladder\.png\)\n+\*Figure 1\.[^\n]*\n/, '');
 const body = marked.parse(md);
 
-const tabs = [['answer', 'Answer'], ['ladder', 'Ladder'], ['proxy', 'Proxy'], ['image', 'Image'], ['fusion', 'Fusion'], ['attention', 'Attention'], ['report', 'Full report']];
-const chips = [['all', 'All'], ['leak', 'Leakage'], ['honest', 'Honest image'], ['strict', 'Strict genomics'], ['forbidden', 'Forbidden']];
+const stops = [
+  ['answer', 'Answer'], ['ladder', 'Ladder'], ['proxy', 'Proxy'], ['decay', 'Image'], ['calib', 'Calibration'],
+  ['fusion', 'Fusion'], ['attention', 'Attention'], ['report', 'Report'],
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -35,146 +35,132 @@ const chips = [['all', 'All'], ['leak', 'Leakage'], ['honest', 'Honest image'], 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content="A MSI-H versus MSS colorectal cancer study that measures its own leakage and proxy inflation. Research code, not for clinical use." />
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>(function(){var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})()</script>
 </head>
 <body>
-  <Backdrop />
+  <nav class="rail" aria-label="Sections">
+    <p class="rail-title">Depth</p>
+    <ol>
+      {stops.map(([id, name]) => <li><a href={`#${id}`} data-stop={id}>{name}</a></li>)}
+      <span class="ruler" aria-hidden="true"></span><span class="bit" id="bit" aria-hidden="true"></span>
+    </ol>
+    <p class="depth"><span id="pct">0</span>%<small>of log</small></p>
+    <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">Dark</button>
+  </nav>
+
   <main>
     <div class="sheet">
-      <header class="hero">
-        <div>
-          <h1>Signal or leakage? Reading MSI status in colorectal cancer</h1>
-          <p class="sub">A 423-patient TCGA study that measures how much of a good-looking AUROC is real. Genomics, H&E tiles, and what each one is worth on its own.</p>
-          <p class="stamp">Research code. Not for clinical use.</p>
-        </div>
-        <div class="core">
-          <canvas id="core" aria-label="3D core sample: one disc per ladder rung, wider means higher AUROC"></canvas>
-          <p class="hint">Drag to turn. Hover a disc.</p>
-        </div>
+      <header class="logheader" id="answer">
+        <h1>{title}</h1>
+        <dl class="hdr">
+          {header.map(([k, v]) => <div class={k === 'Remarks' ? 'remarks' : ''}><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
       </header>
-    </div>
 
-    <div class="tabs">
-      <div class="sheet" role="tablist" aria-label="Sections">
-        {tabs.map(([id, name], i) => <button class="tab" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={id}>{name}</button>)}
-      </div>
-    </div>
-
-    <div class="sheet">
-      <section class="panel" id="panel-answer" role="tabpanel" aria-labelledby="tab-answer">
-        <h2 class="say">Strict genomics scores 0.931. Images add nothing on top.</h2>
-        <ul class="points">
-          <li><strong>Proxy inside</strong>Part of the genomics score is a hypermutation proxy.</li>
-          <li><strong>Image weak</strong>0.680 alone, 0.515 on CPTAC.</li>
-          <li><strong>Attention fails</strong>No explanatory claim from it.</li>
-        </ul>
-        <p class="caveat"><b>Limits</b>63 MSI-H patients, so every interval is wide. TCGA plus one 62-patient external check. A null is not proof of none.</p>
+      <section class="answer" aria-label="Short answer">
+        <div>
+          <p class="lead">Strict genomics separates MSI-H from MSS well, with an AUROC of 0.931. Part of that is hypermutation arriving through features that were not on the exclusion list. Histology adds nothing detectable on top of it.</p>
+          <p>The image model alone is weak (0.680) and shows no detectable transfer to CPTAC-COAD (0.515 [0.332, 0.702]). Attention maps fail the faithfulness test, so no explanatory claim is made from them. With 63 MSI-H patients every interval is wide, and a null here is an absence of evidence, not proof of absence.</p>
+          <p>Phase 9 added three checks. On an external cohort (MSK-IMPACT) the frozen genomics model scores 0.964, but a raw mutation count alone scores 0.956, so it reads out hypermutation. Probabilities need recalibration before anyone reads them as risks. Signed attribution overlays are a model view, not a diagnosis.</p>
+        </div>
       </section>
 
-      <section class="panel" id="panel-ladder" role="tabpanel" aria-labelledby="tab-ladder">
-        <h2 class="say">Same data, split two ways: 0.901 against 0.718</h2>
-        <p class="say-sub">Tiles split at random leak patients across the line. Strict genomics sits higher, and the forbidden control adds little over it.</p>
-        <div class="chips" role="group" aria-label="Highlight rungs">
-          {chips.map(([k, n], i) => <button class="chip" data-filter={k} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
-        </div>
+      <section class="formation" id="ladder">
+        <h2>The ladder: leakage and proxies inflate the same data</h2>
+        <div class="prose"><p>Splitting tiles at random instead of patients lifts the same simple classifier from 0.718 to 0.901. The genomics rungs sit high, and the forbidden control that adds TMB and mismatch-repair genes on purpose adds little over them, which is the first sign that the strict rungs already carry that signal.</p></div>
         <Ladder />
       </section>
 
-      <section class="panel" id="panel-proxy" role="tabpanel" aria-labelledby="tab-proxy">
-        <h2 class="say">Strict is not proxy-free</h2>
-        <p class="say-sub">Drop 24 MSI-prone genes and the panel falls to 0.844. Drop 24 random ones and it holds near 0.909.</p>
+      <section class="formation" id="proxy">
+        <h2>Strict is not proxy-free</h2>
+        <div class="prose">
+          <p>Removing 24 MSI-prone genes from the strict panel drops it from 0.931 to 0.844 (difference -0.087 [-0.160, -0.021]). Removing 24 random genes costs far less, about 0.02 on average, and only 1 of 200 draws fell as low. The gene list was chosen post hoc and from memory, so this is a loose control, and one auditor's run reached 0.809, so 0.844 is not a floor.</p>
+          <p>TMB alone scores 0.964, higher than the main strict models. Residualising rung 3 on TMB lowers it to 0.623, a lower bound, not an attribution, since TMB is itself a consequence of MSI status.</p>
+          <p>The same frozen model on MSK-IMPACT (778 patients, targeted panel) scores 0.964 [0.938, 0.984], and 0.897 without the MSI-prone genes. A raw mutation count alone gives 0.956 there, so the transfer is a hypermutation proxy reproduced externally, not independent evidence.</p>
+        </div>
         <Forest rows={proxy} domain={[0.5, 1]} ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]} ref={0.5} refLabel="chance"
-          title="Proxy tests on the strict panel" desc="Strict panel 0.931, minus random genes 0.909, minus MSI-prone genes 0.844, residualised on TMB 0.623." />
-        <p class="caveat"><b>Caveat</b>The gene list was chosen post hoc, from memory. 0.844 is not a floor. The random row is a percentile range of 200 draws, not a confidence interval. On MSK-IMPACT the panel transfers, but a raw mutation count alone scores 0.956 there: it reads out hypermutation, not independent evidence.</p>
+          title="Proxy tests on the strict panel" desc="Strict panel 0.931, minus random genes 0.909, minus MSI-prone genes 0.844, residualised on TMB 0.623, MSK-IMPACT 0.964, MSK-IMPACT minus MSI-prone genes 0.897."
+          caption="The random row is a percentile range of 200 draws, not a confidence interval. The MSI-prone gene list was chosen post hoc, from memory." />
       </section>
 
-      <section class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image">
-        <h2 class="say">The image model decays the further it travels</h2>
+      <section class="formation" id="decay">
+        <h2>The image model gets worse the further it travels</h2>
+        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection, from one pre-declared 24-tile bag; other bags give 0.65 to 0.74. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p></div>
         <Forest rows={decay} domain={[0.3, 0.8]} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8]} ref={0.5} refLabel="chance"
-          title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5." />
-        <p class="caveat"><b>Caveat</b>0.680 is optimistic by selection, from one fixed 24-tile bag; other bags give 0.65 to 0.74. CPTAC slides are probably frozen sections, so the last row is a domain-shift result.</p>
+          title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5."
+          caption="ABMIL, declared configuration. CPTAC: 62 patients, 14 MSI-H, applied once without tuning. Tile-mean logistic scored 0.451 [0.277, 0.625] there." />
       </section>
 
-      <section class="panel" id="panel-fusion" role="tabpanel" aria-labelledby="tab-fusion">
-        <h2 class="say">Fusion adds nothing detectable over genomics</h2>
-        <p class="say-sub">The top row is the one that matters. The bottom row beats a weak model, which any addition would.</p>
+      <section class="formation" id="calib">
+        <h2>Raw scores are not probabilities</h2>
+        <div class="prose">
+          <p>Raw genomics probabilities have an expected calibration error of 0.237. Isotonic recalibration brings it to 0.027 and Platt scaling to about 0.08. Conformal prediction (Mondrian split, per class) covers MSS and MSI-H at 0.895 and 0.910 for genomics, 0.902 and 0.910 for the image model, and 0.868 and 0.915 for fusion.</p>
+          <p class="caveat"><b>Caveat</b>Cross-fitting breaks exchangeability, so these sets carry no coverage guarantee. A referral rule against random selection gives paired differences that include zero. Exploratory.</p>
+        </div>
+      </section>
+
+      <section class="formation" id="fusion">
+        <h2>Fusion adds nothing detectable over genomics</h2>
+        <div class="prose"><p>The pre-registered comparison is positive but says little: any model that adds genomics to a weak image model beats the image model. The informative row is the first. Its interval excludes gains larger than about 0.016, though with 63 positives a small gain would be undetectable.</p></div>
         <Forest rows={fusion} domain={[-0.05, 0.35]} ticks={[-0.05, 0, 0.1, 0.2, 0.3]} ref={0} refLabel="no difference"
-          title="Paired AUROC differences for fusion" desc="Fusion minus genomics alone is -0.003 with interval -0.023 to 0.016, spanning zero. Fusion minus image-only is 0.248." />
-        <p class="caveat"><b>Caveat</b>With 63 positives a small gain would be undetectable: absence of evidence, not evidence of absence.</p>
+          title="Paired AUROC differences for fusion" desc="Fusion minus genomics alone is -0.003 with interval -0.023 to 0.016, spanning zero. Fusion minus image-only is 0.248."
+          caption="Paired bootstrap over 423 patients, difference in AUROC, 95% interval." />
       </section>
 
-      <section class="panel" id="panel-attention" role="tabpanel" aria-labelledby="tab-attention">
-        <h2 class="say">Attention fails the faithfulness test</h2>
-        <p class="say-sub">Faithful means deleting the top tiles hurts more than deleting random ones: a lower bound right of zero.</p>
-        <Forest rows={faith} domain={[-0.15, 0.15]} ticks={[-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15]} ref={0} refLabel="lower bound must clear this line"
-          title="Faithfulness test by attribution method" desc="Random minus top-k deletion AUROC. Attention intervals include or fall below zero at every k; signed integrated gradients lie above zero." />
-        <div class="plates small">
-          <figure><img src="figures/gallery_top_tiles.png" alt="Highest and lowest attention tiles for six patients" loading="lazy" /><figcaption>Tiles chosen by rule, not heatmaps.</figcaption></figure>
-          <figure><img src="figures/tile_map.png" alt="Sparse tile coordinate map" loading="lazy" /><figcaption>Sparse tile map.</figcaption></figure>
-          <figure><img src="figures/slide_montage.jpg" alt="The 62 CPTAC slides with tissue mask and tile centres" loading="lazy" /><figcaption>The 62 CPTAC slides.</figcaption></figure>
+      <section class="formation" id="attention">
+        <h2>Attention fails the faithfulness test</h2>
+        <div class="prose"><p>The test passes only if deleting random tiles beats deleting the most-attended tiles with a lower bound above zero, at every k. Attention does not: deleting the two most-attended tiles raised AUROC from 0.680 to 0.771. Signed integrated gradients pass, but that is a different attribution and close to tautological, and it was not the pre-registered criterion.</p></div>
+        <Forest rows={faith} domain={[-0.15, 0.15]} ticks={[-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15]} ref={0} refLabel="faithful needs a lower bound right of this line"
+          title="Faithfulness test by attribution method" desc="Random minus top-k deletion AUROC. Attention intervals include or fall below zero at every k; signed integrated gradients lie above zero."
+          caption="Random-tile deletion AUROC minus top-k deletion AUROC, 5 seeds, 95% paired bootstrap interval." />
+        <div class="plates">
+          <figure><img src="figures/gallery_top_tiles.png" alt="Highest and lowest attention tiles for six patients" loading="lazy" /><figcaption>Highest and lowest attention tiles for six patients chosen by rule (extreme scores). Attention failed the faithfulness test; these show only what the model attended to.</figcaption></figure>
+          <figure><img src="figures/tile_map.png" alt="Sparse tile coordinate map" loading="lazy" /><figcaption>Sparse tile coordinate map, not a slide-overlay heatmap.</figcaption></figure>
+          <figure><img src="figures/slide_montage.jpg" alt="The 62 CPTAC slides with tissue mask and tile centres" loading="lazy" /><figcaption>The 62 CPTAC slides with tissue mask (green) and accepted tile centres, inspected before any model score.</figcaption></figure>
         </div>
-        <div class="plates small two">
-          <figure><img src="figures/ig_overlay_TP.png" alt="Signed integrated-gradient overlays for three highest-scoring MSI-H patients" loading="lazy" /><figcaption>Highest-scoring MSI-H.</figcaption></figure>
-          <figure><img src="figures/ig_overlay_FN.png" alt="Signed integrated-gradient overlays for three lowest-scoring MSI-H patients" loading="lazy" /><figcaption>Lowest-scoring MSI-H.</figcaption></figure>
+        <div class="plates two">
+          <figure><img src="figures/ig_overlay_TP.png" alt="Signed integrated-gradient overlays for the three highest-scoring MSI-H patients" loading="lazy" /><figcaption>Highest-scoring MSI-H patients, signed integrated gradients on slide coordinates.</figcaption></figure>
+          <figure><img src="figures/ig_overlay_FN.png" alt="Signed integrated-gradient overlays for the three lowest-scoring MSI-H patients" loading="lazy" /><figcaption>Lowest-scoring MSI-H patients.</figcaption></figure>
         </div>
-        <p class="caveat"><b>Caveat</b>Signed integrated gradients pass, but that is a different attribution and close to tautological. The overlays above are a model view, not a diagnosis: 9 extreme-score patients, at most 24 sampled tiles each, dominated by one or two tiles, randomisation check inconclusive.</p>
+        <p class="caveat"><b>Model view, not a diagnosis</b>Nine extreme-score patients, at most 24 sampled tiles each, dominated by one or two tiles. The randomisation check is inconclusive at 9 patients.</p>
       </section>
 
-      <section class="panel report-wrap" id="panel-report" role="tabpanel" aria-labelledby="tab-report">
-        <div class="report" set:html={body} />
+      <section class="formation report" id="report">
+        <h2>Full report</h2>
+        <div set:html={body} />
       </section>
 
-      <footer>Local build from report/report.md; chart numbers are checked against it at build time. Research code on public, de-identified data; not for clinical use.</footer>
+      <footer>Local build. Source: report/report.md. Numbers in the charts are checked against it at build time. Research code on public, de-identified data; not validated for, and must not be used for, clinical decisions.</footer>
     </div>
   </main>
 
-  <script>
-    import { mountCore } from '../scripts/core.js';
-    import { ladder } from '../data/results.js';
-
-    const tabs = [...document.querySelectorAll('.tab')];
-    const panels = [...document.querySelectorAll('.panel')];
-    function show(id, push = true) {
-      if (!document.getElementById('panel-' + id)) id = 'answer';
-      tabs.forEach((t) => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-      panels.forEach((p) => { p.hidden = p.id !== 'panel-' + id; });
-      if (push) history.replaceState(null, '', '#' + id);
-      const top = document.querySelector('.tabs').offsetTop; if (scrollY > top) scrollTo({ top, behavior: 'instant' });
-      document.querySelectorAll('.rung').forEach((g) => g.style.setProperty('--i', g.dataset.i));
-    }
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(t.dataset.tab));
-      t.addEventListener('keydown', (e) => {
-        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-        const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.tab); e.preventDefault();
+  <script is:inline>
+    (function () {
+      var links = [].slice.call(document.querySelectorAll('[data-stop]'));
+      var bit = document.getElementById('bit'), pct = document.getElementById('pct');
+      var track = bit.parentElement;
+      function update() {
+        var h = document.documentElement.scrollHeight - innerHeight;
+        var p = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0;
+        pct.textContent = Math.round(p * 100);
+        bit.style.setProperty('--depth', (p * (track.clientHeight - 18)).toFixed(1));
+        var cur = links[0];
+        links.forEach(function (a) {
+          var el = document.getElementById(a.dataset.stop);
+          if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = a;
+        });
+        links.forEach(function (a) { a.setAttribute('aria-current', a === cur ? 'true' : 'false'); });
+      }
+      var tb = document.getElementById('theme');
+      function lab() { tb.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'; }
+      tb.addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('theme', t); lab(); });
+      lab();
+      document.querySelectorAll('.pick').forEach(function (g) {
+        function read() { var b = document.querySelector('.readout[data-for="' + g.dataset.chart + '"]'); if (b) b.textContent = g.dataset.label + ': ' + g.dataset.est + ' ' + g.dataset.ci + (g.dataset.note ? '. ' + g.dataset.note : ''); }
+        g.addEventListener('mouseenter', read); g.addEventListener('focus', read);
       });
-    });
-    show(location.hash.slice(1) || 'answer', false);
-    addEventListener('hashchange', () => show(location.hash.slice(1), false));
-
-    // readouts: hover or focus a row to read it
-    const read = (g) => {
-      const box = document.querySelector(`.readout[data-for="${g.dataset.chart}"]`);
-      if (box) box.textContent = `${g.dataset.label}: ${g.dataset.est} ${g.dataset.ci}${g.dataset.note ? '. ' + g.dataset.note : ''}`;
-    };
-    document.querySelectorAll('.pick').forEach((g) => { g.addEventListener('mouseenter', () => { read(g); if (g.dataset.i) core?.select(+g.dataset.i); }); g.addEventListener('focus', () => read(g)); });
-
-    // 3D core: hovering a disc reads the matching ladder row
-    const core = mountCore(document.getElementById('core'), {
-      onPick(i, click) {
-        if (i < 0) return;
-        const g = document.querySelector(`.rung[data-i="${i}"]`); if (g) read(g);
-        if (click) show('ladder');
-      },
-    });
-
-    // ladder filter chips dim other kinds in chart and core
-    document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
-      const k = c.dataset.filter;
-      document.querySelectorAll('.chip').forEach((o) => o.setAttribute('aria-pressed', o === c));
-      document.querySelectorAll('.rung').forEach((g) => g.classList.toggle('dim', k !== 'all' && g.dataset.kind !== k && !(k === 'strict' && g.dataset.kind === 'proxy') && !(k === 'forbidden' && g.dataset.kind === 'single')));
-      core?.setFilter(k === 'all' ? null : k);
-    }));
+      addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+    })();
   </script>
 </body>
 </html>
