@@ -6,7 +6,7 @@ export const ladder = [
   { id: 'r1', label: 'Image, tile-level split', note: 'Wrong on purpose: one patient on both sides', est: 0.901, lo: 0.852, hi: 0.946, kind: 'leak' },
   { id: 'r2', label: 'Image, patient-level split', note: 'The same classifier, split by patient', est: 0.718, lo: 0.646, hi: 0.786, kind: 'honest' },
   { id: 'r3', label: 'Strict mutation panel', note: '40 driver genes, no label-defining features', est: 0.931, lo: 0.884, hi: 0.969, kind: 'strict' },
-  { id: 'r3b', label: 'Rung 3 without 24 MSI-prone genes', note: 'Post hoc ablation', est: 0.844, lo: 0.775, hi: 0.900, kind: 'proxy', posthoc: true },
+  { id: 'r3b', label: 'Rung 3 without 24 MSI-prone genes', note: 'List chosen from memory', est: 0.844, lo: 0.775, hi: 0.900, kind: 'proxy', posthoc: true },
   { id: 'r4', label: 'Strict expression', note: 'Top 500 genes chosen inside each fold', est: 0.946, lo: 0.890, hi: 0.989, kind: 'strict' },
   { id: 'r5', label: 'Panel plus BRAF', note: '', est: 0.941, lo: 0.896, hi: 0.975, kind: 'strict' },
   { id: 'r6', label: 'Forbidden control', note: 'TMB and MMR genes added on purpose', est: 0.973, lo: 0.942, hi: 0.992, kind: 'forbidden' },
@@ -48,4 +48,12 @@ export const header = [
   ['Evaluation', 'Patient-level 5 x 3 cross-validation'],
   ['External', 'CPTAC-COAD, 62 patients, image only'],
   ['Remarks', 'Research code on public, de-identified data. Not for clinical use.'],
+];
+
+// Proxy tests: report section "Genomics and the leakage ladder". random24 row is mean with the 2.5th-97.5th percentile of 200 draws.
+export const proxy = [
+  { label: 'Strict mutation panel', note: 'Rung 3 as scored', est: 0.931, lo: 0.884, hi: 0.969 },
+  { label: 'Minus 24 random genes', note: 'Mean, 2.5th to 97.5th percentile of 200 draws', est: 0.909, lo: 0.861, hi: 0.950 },
+  { label: 'Minus 24 MSI-prone genes', note: 'Post hoc list, from memory', est: 0.844, lo: 0.775, hi: 0.900 },
+  { label: 'Score residualised on TMB', note: 'A lower bound, not an attribution', est: 0.623, lo: 0.519, hi: 0.718 },
 ];

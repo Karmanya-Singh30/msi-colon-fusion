@@ -25,7 +25,7 @@ const f = (v) => v.toFixed(3);
     {ladder.map((r, i) => {
       const y = TOP + i * ROW, cy = y + 24;
       const fill = { leak: 'p-leak', honest: 'p-honest', strict: 'p-strict', proxy: 'p-proxy', forbidden: 'p-forbidden', single: 'p-forbidden' }[r.kind];
-      return (<g class={`rung rung-${r.kind}`}>
+      return (<g class={`rung rung-${r.kind} pick`} tabindex="0" data-chart="ladder" data-kind={r.kind} data-i={i} data-label={r.label} data-est={f(r.est)} data-ci={r.lo !== null ? `[${f(r.lo)}, ${f(r.hi)}]` : 'no interval'} data-note={r.note + (r.posthoc ? ' (post hoc)' : '')}>
         <text class="rl" x="0" y={cy - 4}>{r.label}</text>
         {r.note && <text class="rn" x="0" y={cy + 12}>{r.note}</text>}
         <rect class="bed" x={x(0.5)} y={y + 6} width={x(r.est) - x(0.5)} height="36" fill={`url(#${fill})`} stroke="var(--ink)" stroke-width={r.posthoc ? 1 : 1.6} stroke-dasharray={r.posthoc ? '4 3' : null}/>
@@ -39,6 +39,7 @@ const f = (v) => v.toFixed(3);
       <line x1={x(random24.mean)} x2={x(random24.mean)} y1={y - 2} y2={y + 9} stroke="var(--ink)" stroke-width="1.5"/>
     </g>); })()}
   </svg>
+  <p class="readout" data-for="ladder" aria-live="polite">Hover or focus a bed, or click the core, to read it.</p>
   <figcaption>
     AUROC with 95% bootstrap interval (whisker). Hatch is leakage, dashes the honest image result, dots strict genomics, crosses the forbidden control. Dashed bed outline: defined after seeing results. The grey band above rung 3 without 24 genes is where removing 24 <em>random</em> genes lands (mean {f(random24.mean)}, 2.5th to 97.5th percentile {f(random24.lo)} to {f(random24.hi)}). Rungs 1 and 2 are single-seed.
   </figcaption>

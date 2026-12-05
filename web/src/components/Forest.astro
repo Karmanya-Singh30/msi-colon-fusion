@@ -21,7 +21,7 @@ const id = title.toLowerCase().replace(/[^a-z]+/g, '-');
     {rows.map((r, i) => {
       const y = TOP + i * ROW, cy = y + 22;
       const cls = r.kind ?? 'plain';
-      return (<g class={`frow frow-${cls}`}>
+      return (<g class={`frow frow-${cls} pick`} tabindex="0" data-chart={id} data-label={r.label} data-est={f(r.est)} data-ci={`[${r.lo.toFixed(3)}, ${r.hi.toFixed(3)}]`} data-note={r.note ?? ''}>
         <text class="rl" x="0" y={cy - 3}>{r.label}</text>
         {r.note && <text class="rn" x="0" y={cy + 13}>{r.note}</text>}
         <g class="ci" style={`--ox:${x(r.est)}px`}>
@@ -34,5 +34,6 @@ const id = title.toLowerCase().replace(/[^a-z]+/g, '-');
       </g>);
     })}
   </svg>
+  <p class="readout" data-for={id} aria-live="polite">Hover or focus a row to read it.</p>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

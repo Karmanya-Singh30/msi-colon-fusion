@@ -1,0 +1,22 @@
+---
+// Fixed background: topographic contours plus coarse strata bands. Generated at build, no data claims.
+const rings = (cx, cy, n, step, phase) => Array.from({ length: n }, (_, k) => {
+  const r0 = 30 + k * step;
+  const pts = Array.from({ length: 96 }, (_, j) => {
+    const t = (j / 96) * Math.PI * 2;
+    const w = 1 + 0.16 * Math.sin(3 * t + phase + k * 0.12) + 0.09 * Math.sin(5 * t + 2 * phase) + 0.05 * Math.sin(8 * t - phase);
+    return [cx + r0 * w * Math.cos(t), cy + r0 * w * 0.78 * Math.sin(t)];
+  });
+  return 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+});
+const paths = [...rings(300, 260, 22, 34, 0.4), ...rings(1180, 640, 26, 36, 2.1), ...rings(700, 1180, 20, 40, 4.3)];
+const bands = [[860, 40, 'var(--leak-soft)'], [925, 26, 'var(--honest-soft)'], [980, 56, 'var(--strict-soft)'], [1050, 22, 'var(--forbid-soft)'], [1100, 60, 'var(--ground-2)'], [1180, 30, 'var(--strict-soft)']];
+---
+<div class="bg" aria-hidden="true">
+  <svg class="contours" viewBox="0 0 1500 1500" preserveAspectRatio="xMidYMid slice">
+    {paths.map((d) => <path d={d} />)}
+  </svg>
+  <svg class="strata" viewBox="0 0 1500 1500" preserveAspectRatio="xMidYMid slice">
+    {bands.map(([y, h, c]) => <rect x="-50" y={y} width="1600" height={h} fill={c} />)}
+  </svg>
+</div>
