@@ -76,3 +76,15 @@ main, .tabs { position: relative; z-index: 1; }
   .points li:last-child { border-bottom: 0; }
   .plates.small { grid-template-columns: 1fr; }
 }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .bg, .tabs, .core, .chips, .readout, .hint { display: none !important; }
+  .js .panel[hidden] { display: block !important; }
+  .js .panel, .js .panel * { animation: none !important; }
+  body { background: #fff; font-size: 10.5px; line-height: 1.45; }
+  .hero { grid-template-columns: 1fr; padding: 0; }
+  .panel { padding: 0.8rem 0; break-inside: avoid-page; }
+  .report table { font-size: 8.5px; }
+  .chart svg { max-width: 100%; }
+}

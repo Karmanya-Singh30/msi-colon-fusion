@@ -1,0 +1,39 @@
+# Audit: Phase 9 external validation of frozen rung 3 genomics (crc_msk_2017)
+
+Auditor: independent, did not build. Verdict: **PASS (conditional)**. Headline numbers reproduce exactly; the model is frozen in code; the conditions are wording fixes (findings 1-4), not re-analysis.
+
+## What I did
+- Read extgen.py, phase9_extgenomics_run.py, test_extgen.py, genomics/{models,panel,data,analysis}.py, report.md rung 3 sections, README, cohort_note.
+- Re-ran the full script with outputs redirected to a scratch dir (repo files untouched): metrics.csv reproduces to max abs difference 0.0 (all 8 rows, CIs included); frozen_C = 0.001. `pytest tests/external -q`: 16 passed.
+- Recounted from raw tables in D:/Data/msi-colon/external_crc_msk/.
+
+## Findings
+1. **MEDIUM, wording: hypermutation proxy is visible and quantified; README only says it "shows as many hits".** On the same 778 labelled patients, raw non-silent mutation count over all panel genes gives AUROC 0.956, versus 0.964 for the 40-gene model (median count 6 for MSS, 53 for MSI). Model score vs count: Spearman 0.39 overall, 0.21 within MSS, 0.72 within MSI. So 0.964 is not evidence of anything beyond a hypermutation readout; it is in line with TCGA (TMB alone 0.964, report "Implicit TMB"). The 16-gene ablation (0.897) is the more informative number, and is itself a post hoc, from-memory gene list.
+2. **LOW, factual error: multi-sample patients.** Raw table: 1134 samples, 1099 patients, 31 patients with 2+ samples (not 28). Of these, 1 has discordant labels (P-0001913: MSI by one sample, MSS by another; status-preferring pick makes the choice depend on which has a status). Effect on AUROC is negligible (1 of 778) but the sensitivity to the pick rule was not tested, as README admits.
+3. **LOW, wording: "same C".** Report rung 3 is a nested CV where LogisticRegressionCV picks C inside each outer fold (grid np.logspace(-3,1,9), models.py `_lr`); no single report C exists. Phase 9 uses the identical `make(cols,"lr")` definition fit on all 423, which picked C = 0.001 (grid minimum). So: same pipeline and grid, not "the same C". The edge-of-grid choice was not revisited, which is the correct no-tuning behaviour; heavy shrinkage plus class balancing means coefficients are near-uniform (top coef 0.09), so the model is close to a weighted gene-hit count, consistent with finding 1.
+4. **LOW, wording: label counts verified, selection bias real.** Raw recount: MSI_STATUS 807 samples (701 MSS, 105 MSI, 1 Inconclusive); patient level after pick 778 with 101 MSI (13.0%); MSI_SCORE>=10 gives 1091 patients, 93 (8.5%). All match README. Status is parsed strictly (MSI/MSS only, extgen.parse_msi_status), missing/Inconclusive dropped, never imputed. The 319 missing-status samples are not random (cohort_note: 2 of 323 >= 10), so the primary label subset is enriched for MSI-H; the score10 label (n=1091) is the less selected and gives higher AUROC (0.979). Which label is "primary" is a choice made before results (script header), fine, but the headline 0.964 is the lower of the two.
+5. **LOW, TCGA overlap only weakly excluded.** ID check is trivially empty (MSK IDs are `P-xxxxxxx`, none contain TCGA). I added a variant-level check (hg19 chr/pos/ref/alt shared between MSK patients and TCGA patients, excluding variants seen in 3 or more patients in either cohort): 860 patient pairs share at least 1 rare variant, the maximum is 5 shared (e.g. P-0001215 with TCGA-F5-6814), the rest 4 or fewer. A duplicated patient would be expected to share many more, but IMPACT is a small panel and drivers are hotspots I excluded, so this is weak evidence, not proof. MSK is a TCGA contributing institution in principle; I could not verify whether any TCGA-COADREAD samples were sequenced on IMPACT and deposited here. The Yaeger 2018 cohort is described as MSK-IMPACT clinical sequencing, which makes overlap unlikely.
+6. **INFO, zero-fill vs exclusion confirmed immaterial.** Variant B (33 genes on all panels, TCGA refit) 0.963 vs A 0.964. Frozen means frozen holds for A: model fit once on Xt, yt (423, 63 positives asserted) in the script; the external data enter only `predict_proba` and the bootstrap. Note that B and the no-MSI-prone variants are TCGA refits with different gene sets, decided by panel membership and the pre-existing MSI_PRONE list, not by external results. Variants and labels are all reported, none dropped.
+7. **INFO, first-run bug.** The AUROC 0.50 / refetch with projection=DETAILED story is plausible (the SUMMARY projection lacks gene symbols; the saved mutations.json has gene.hugoGeneSymbol for all 14656 rows), and nothing in code depends on external performance. I cannot verify the order of events: the files are untracked, no history.
+8. **INFO, mutationStatus is `NA` for all 14656 rows** (printed by the script), so germline and somatic cannot be separated by that field; the tumour/normal pair design makes germline calls unlikely but this is not checked. 5'Flank rows (19) are dropped by SILENT_LIKE, as README says.
+9. CIs: bootstrap is over patients only and excludes TCGA training variance (README says so). Fine.
+
+## README line check
+Supported by files: cohort and panel counts, 778/101, 1091/93, 98.2% agreement (meta.json), every metrics.csv number, subgroup numbers (not re-read line by line; subgroups.csv exists), coverage list (meta.json absent_in_some_used_panel, panels_used 205/885/9), 6 tests / 16 passed.
+Not supported by a file or wrong: "28 patients had 2+ samples" (I count 31); "ELF3 on 0.8% of samples" and the TCGA out-of-fold reference figures are cited from panel_coverage.csv / report.md and I only spot-checked report.md (0.931, 0.844 match); "MSIsensor >= 10 convention" is admitted from memory; "tracks an NGS MSIsensor-type score" is an inference, not documented; "47% metastases" and "about 70% left-sided" were not independently recomputed (cohort_note says 533 of 1134 = 47%, left 779 / right 341 gives 70% of sided samples).
+The sentence "the panel transfers; external AUROC is not lower than the TCGA cross-validated figure" is true numerically but compares different labels, cohorts and evaluation; it is also what a hypermutation readout would give (finding 1).
+
+## Exact wording fixes
+- Replace "28 patients had 2+ samples" with "31 patients had 2+ samples (1 with discordant MSI labels across samples)".
+- Replace "Selected C = 0.001, the lowest value in the repo's grid" context with "the report's rung 3 selects C inside each CV fold; this single frozen model uses the same pipeline and grid, and its full-data CV pick was C = 0.001, the grid minimum".
+- Add to Reading: "The 40-gene score mostly reads out hypermutation: raw non-silent mutation count over the whole panel reaches AUROC 0.956 on the same patients (Spearman with the score 0.39 overall, 0.21 within MSS). The result shows the panel transfers as a hypermutation/MSI proxy, not independent genomic evidence of MSI."
+- Replace "TCGA overlap removed by normalised patient ID: 0 of 1099 dropped" with "no patient ID overlap (IDs are P-xxxxxxx); a variant-level check found at most 5 shared rare variants for any MSK/TCGA patient pair, which argues against duplicates but is not a fingerprint check".
+- State both labels together in the abstract line: "0.964 (MSI_STATUS, n=778) and 0.979 (MSI_SCORE>=10, n=1091)".
+
+## Could not check
+- Whether MSK-IMPACT ascertainment includes TCGA-derived tissue (no germline fingerprint, no TCGA-side IMPACT info).
+- The derivation of MSK MSI_STATUS and the true threshold.
+- Chronology of the 0.50 bug and refetch.
+- Study-specific licence terms; the Cancer Cell data statement.
+- Independent recomputation of subgroup tables and side/metastasis percentages; the TCGA prevalence 14.9% (asserted 63/423 in code, which is consistent).
+- Sensitivity of results to the one-sample-per-patient rule beyond the single discordant patient.

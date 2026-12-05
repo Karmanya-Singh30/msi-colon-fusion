@@ -56,4 +56,6 @@ export const proxy = [
   { label: 'Minus 24 random genes', note: 'Mean, 2.5th to 97.5th percentile of 200 draws', est: 0.909, lo: 0.861, hi: 0.950 },
   { label: 'Minus 24 MSI-prone genes', note: 'Post hoc list, from memory', est: 0.844, lo: 0.775, hi: 0.900 },
   { label: 'Score residualised on TMB', note: 'A lower bound, not an attribution', est: 0.623, lo: 0.519, hi: 0.718 },
+  { label: 'Same frozen model, MSK-IMPACT', note: 'External cohort, 778 patients, targeted panel', est: 0.964, lo: 0.938, hi: 0.984 },
+  { label: 'MSK-IMPACT, minus 24 MSI-prone genes', note: 'The drop reproduces', est: 0.897, lo: 0.863, hi: 0.929 },
 ];

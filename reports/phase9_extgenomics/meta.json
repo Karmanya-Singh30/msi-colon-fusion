@@ -1,0 +1,41 @@
+{
+ "ext_study": "crc_msk_2017",
+ "n_samples": 1134,
+ "n_patients": 1099,
+ "tcga_overlap_dropped": 0,
+ "absent_in_some_used_panel": [
+  "ACVR2A",
+  "BMPR2",
+  "TCF7L2",
+  "POLD1",
+  "ZFHX3",
+  "ELF3",
+  "BCL9"
+ ],
+ "panels_used": {
+  "IMPACT341": 205,
+  "IMPACT410": 885,
+  "IMPACT468": 9
+ },
+ "n_status_labelled": 778,
+ "n_msih_status": 101,
+ "n_score_labelled": 1091,
+ "n_msih_score": 93,
+ "status_vs_score_agreement": 0.9819121447028424,
+ "tcga_prevalence": 0.14893617021276595,
+ "frozen_C": 0.001,
+ "top_pos_coef": {
+  "POLD1": 0.077,
+  "ZFHX3": 0.082,
+  "KMT2D": 0.084,
+  "BMPR2": 0.09,
+  "RNF43": 0.092
+ },
+ "top_neg_coef": {
+  "APC": -0.071,
+  "TP53": -0.045,
+  "KRAS": -0.023,
+  "SMAD2": -0.011,
+  "ELF3": -0.004
+ }
+}

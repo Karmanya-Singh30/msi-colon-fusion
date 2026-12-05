@@ -85,7 +85,7 @@ const chips = [['all', 'All'], ['leak', 'Leakage'], ['honest', 'Honest image'], 
         <p class="say-sub">Drop 24 MSI-prone genes and the panel falls to 0.844. Drop 24 random ones and it holds near 0.909.</p>
         <Forest rows={proxy} domain={[0.5, 1]} ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]} ref={0.5} refLabel="chance"
           title="Proxy tests on the strict panel" desc="Strict panel 0.931, minus random genes 0.909, minus MSI-prone genes 0.844, residualised on TMB 0.623." />
-        <p class="caveat"><b>Caveat</b>The gene list was chosen post hoc, from memory. 0.844 is not a floor. The random row is a percentile range of 200 draws, not a confidence interval.</p>
+        <p class="caveat"><b>Caveat</b>The gene list was chosen post hoc, from memory. 0.844 is not a floor. The random row is a percentile range of 200 draws, not a confidence interval. On MSK-IMPACT the panel transfers, but a raw mutation count alone scores 0.956 there: it reads out hypermutation, not independent evidence.</p>
       </section>
 
       <section class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image">
