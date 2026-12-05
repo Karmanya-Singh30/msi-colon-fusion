@@ -86,3 +86,6 @@ See the Limitations section of `report/report.md` and the audits in `reports/aud
 ## Licence
 
 No licence file is present in this repository yet; choose one before sharing the code. Data are subject to their own terms (Zenodo 3832231 CC BY 4.0; TCGA/cBioPortal; model weights as listed above).
+
+## License
+Code is MIT (see `LICENSE`). Data and model weights keep their own licences: Zenodo 3832231 (CC BY 4.0), TCGA/CPTAC data terms, timm `resnet50.a1_in1k` (Apache-2.0), `owkin/phikon` (licence "other", terms not read).
