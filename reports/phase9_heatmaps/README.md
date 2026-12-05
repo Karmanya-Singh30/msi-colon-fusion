@@ -1,0 +1,38 @@
+# Phase 9: tile-level signed-IG overlays (EXPLORATORY)
+
+Every figure carries: "Model view, not a diagnosis. Attribution is not shown to be explanatory."
+
+Run: `PYTHONPATH=src .venv/Scripts/python.exe scripts/phase9_heatmaps_run.py` (one GPU job, ~8 min). Tests: `pytest tests/explain/test_overlay.py`. Code: `src/msi/explain/overlay.py` (new; `core.py` untouched).
+
+## Method
+- Same frozen ABMIL (resnet50, declared config) and the same 15 repeated_cv models (5 folds x 3 repeats, same seeds) as Phase 6. Reproduces the Phase 5 OOF (AUROC 0.680, max |diff| 8e-8). Each patient is explained only by the model of the fold where they are held out, in each of the 3 repeats; `fold_of` asserts the patient is not in that fold's training set (tested, incl. on the real splits).
+- Selection rule (no hand picking), by repeat-mean OOF score: TP = 3 highest-scoring true MSI-H; FP = 3 highest-scoring MSS; FN = 3 lowest-scoring MSI-H (`selected_patients.csv`). Extreme-score cases, not representative.
+- Attribution: signed integrated gradients on the logit (Phase 6 `attributions`, zero = train-mean baseline, 32 steps, sum over feature dims), averaged over the 3 repeats. Tiles are placed at their level-0 (x,y) parsed from the filename (cache coordinates checked equal for all 423 patients) and drawn at 2.2x their footprint (display only; footprint = modal grid step 1016 px). Border and tint = signed IG, diverging RdBu_r, symmetric about 0, colourbar shown. The scale is symmetric and shared within a figure but differs between groups (TP about +-2.1, FP about +-2.6, FN about +-12 from one tile), so colours are not comparable across groups.
+- Bags are the fixed 24 sampled tiles (24 of 423 patients have fewer cached tiles; none of the 9 selected do).
+
+## Figures
+- `fig1_overlay_TP.png`, `fig1_overlay_FP.png`, `fig1_overlay_FN.png`: the 9 patients, all slides, 24-tile bags.
+- `fig2_randomisation_panels.png`: trained vs randomised model (output layer only; all layers) for TP1 and FN1, same scale per row.
+- `fig3_randomisation_rho.png`: per-patient rank correlation trained vs randomised IG, by cascade level.
+- `fig4_bagsize.png`: cohort AUROC vs tiles per bag; all-tile vs 24-tile OOF probability.
+- `fig5_alltile_secondary.png`: SECONDARY, all cached tiles of the largest slide for TP1 and FN1.
+Tables: `selected_patients.csv`, `patient_summary.csv`, `randomisation_selected.csv`, `deletion_signed_ig_restated.csv`, `bagsize_cohort_auroc.csv`, `bagsize_patient_scores.csv`, `summary.json`.
+
+## Sanity checks
+(a) Randomisation applied to these exact maps (27 bags = 9 patients x 3 repeats; Spearman trained vs randomised, levels out / +w / +a,b / all): -0.15, -0.14, -0.16, -0.03 (Phase 6, all 1263 bags: 0.04, -0.01, -0.01, 0.04). Randomised maps are near-empty by eye (fig2). Per-patient values range from -0.67 to +0.36 over 27 bags, so no level shows a correlation with the trained map; this passes the randomisation check for these bags. The 27 bags are 9 patients x 3 repeats, so the effective n is about 9, and all 15 models share the same random layers (seed 123). An auditor rerun with 8 seeds gave per-level means of -0.07, -0.01, -0.02 and -0.03 with seed-to-seed sd 0.13-0.26 and no consistent sign, so -0.15 is within seed noise, not a sign flip. The pass is weak evidence: it shows the maps depend on the learned weights, not that they are right. Cross-repeat agreement of the trained IG (3 different models) is a mean per-patient rho of 0.41-0.86 (`ig_cross_repeat_rho`), lowest for the FN patients.
+(b) Deletion (restated from Phase 6, whole cohort, not these 9 patients): signed IG, random minus top-k deletion AUROC +0.025 [0.004, 0.050], +0.039 [0.012, 0.070], +0.074 [0.033, 0.121] at k = 2, 4, 8. Near-tautological: deleting the most pro-MSI-logit tiles must lower that logit.
+(c) What the maps do NOT show: they are not tumour/lesion localisation, not a pathologist-validated feature map, not evidence of causal importance or of MSI biology; no expert review was done. They show which sampled tiles move this weak model's logit (image AUROC 0.680; external CPTAC 0.515). Only up to 24 sampled tiles per slide are shown, so empty canvas means "not sampled", not "not important". IG is relative to a zero (mean-tile) baseline. In the FN and TP cases the attribution is dominated by one or two tiles (FN IG sums to the whole logit, -8 to -13), and the FN maps explain why the model said MSS, not why the tumour is MSI-H. The FP patients (MSS) get positive tiles that push toward MSI-H; this is the model being wrong, and the map does not say why.
+
+## Scoring all tiles (secondary): decision
+Feasible (median 49, max 500 cached tiles; ABMIL accepts any N) and shown only as a clearly labelled secondary figure, because the model was trained on 24-tile bags, so more tiles is outside its training distribution (attention softmax is renormalised over more tiles; logits shift). Same OOF model per patient, no leakage. Cohort result (`bagsize_cohort_auroc.csv`): fixed 24-tile bag 0.680; random 24-tile subsets 0.743 (sd 0.011 over 5 draws); 8 tiles 0.725; 48 tiles 0.749; 96 tiles 0.728; all cached tiles 0.703 [0.637, 0.767]. So ranking is not clearly degraded by more tiles (all-tile AUROC 0.703, CI [0.637, 0.767]), but all-tile probabilities are compressed to about 0.5-0.7, so the model is close to a constant output there; the absolute score moves (e.g. TCGA-AA-3811 p 0.000 with the fixed bag, 0.51 with all tiles; Spearman all-tile vs 24-tile p: 0.79 overall, 0.68 within MSI-H, 0.80 within MSS). Side finding: the fixed Phase 6 bag (0.680) is not a bug and not an outlier. With the same 15 models, 16 different 24-tile bag seeds shared across repeats give AUROC 0.707 on average (sd 0.021, range 0.653-0.743; seed 0 is the second lowest). The 0.743 for fresh random 24-tile bags is higher mainly because the sweep draws a different bag in each repeat and averages the 3 repeats (test-time ensembling over about 72 tiles; 8 such seeds give 0.750, sd 0.019). Models were trained only on the seed-0 bags, so training-bag variation was not measured. IG for the 24 tiles correlates with IG of the same tiles inside the full bag (rho 0.64-1.0, `rho_bag24_vs_alltile_ig_on_shared_tiles`), but per-tile magnitudes shrink in full bags, so fig5 has its own colour scale. The 24-tile figures remain the primary result.
+
+## Caveats / NOT checked
+- Plain bootstrap of the 9-patient selection or of these maps was not done; n=9 extreme cases.
+- No pathologist review, no comparison with tumour/stroma annotations, no sanity check against an independent attribution method on these maps (only IG).
+- Randomisation uses one fixed seed (123) for the re-initialisation; other seeds not run in the script, and the auditor's seed-to-seed sd (0.13-0.26) is larger than the headline correlations. 27 bags only.
+- The bag-size sweep uses 5 random draws, a single repeat-averaged score, and CI only for the all-tile point. No test of the difference between 0.680 and 0.743.
+- Tiles drawn at 2.2x footprint can overlap in dense regions; slide images are 96 px thumbnails of the cached 224 px crops. Tile footprint (1016 px) is inferred from the sampling grid, not read from slide metadata.
+- The ABMIL config was fixed after seeing image-only results (see phase6 README), so all numbers are optimistic by selection. Slide y-axis inverted (image convention).
+
+
+Audit (reports/audit_phase9_heatmaps.md): PASS (conditional); wording corrected above. Completeness (sum of tile IG = logit minus logit of zero bag, within 0.1 on all 9 bags) was checked by the auditor, not in the script. Known figure flaws: fig1 FP title clipped, fig3 y-label cut, fig4 legend over the CI bar.

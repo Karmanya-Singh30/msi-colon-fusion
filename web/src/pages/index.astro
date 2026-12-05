@@ -92,7 +92,7 @@ const chips = [['all', 'All'], ['leak', 'Leakage'], ['honest', 'Honest image'], 
         <h2 class="say">The image model decays the further it travels</h2>
         <Forest rows={decay} domain={[0.3, 0.8]} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8]} ref={0.5} refLabel="chance"
           title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5." />
-        <p class="caveat"><b>Caveat</b>0.680 is optimistic by selection. CPTAC slides are probably frozen sections, so the last row is a domain-shift result.</p>
+        <p class="caveat"><b>Caveat</b>0.680 is optimistic by selection, from one fixed 24-tile bag; other bags give 0.65 to 0.74. CPTAC slides are probably frozen sections, so the last row is a domain-shift result.</p>
       </section>
 
       <section class="panel" id="panel-fusion" role="tabpanel" aria-labelledby="tab-fusion">
@@ -113,7 +113,11 @@ const chips = [['all', 'All'], ['leak', 'Leakage'], ['honest', 'Honest image'], 
           <figure><img src="figures/tile_map.png" alt="Sparse tile coordinate map" loading="lazy" /><figcaption>Sparse tile map.</figcaption></figure>
           <figure><img src="figures/slide_montage.jpg" alt="The 62 CPTAC slides with tissue mask and tile centres" loading="lazy" /><figcaption>The 62 CPTAC slides.</figcaption></figure>
         </div>
-        <p class="caveat"><b>Caveat</b>Signed integrated gradients pass, but that is a different attribution and close to tautological.</p>
+        <div class="plates small two">
+          <figure><img src="figures/ig_overlay_TP.png" alt="Signed integrated-gradient overlays for three highest-scoring MSI-H patients" loading="lazy" /><figcaption>Highest-scoring MSI-H.</figcaption></figure>
+          <figure><img src="figures/ig_overlay_FN.png" alt="Signed integrated-gradient overlays for three lowest-scoring MSI-H patients" loading="lazy" /><figcaption>Lowest-scoring MSI-H.</figcaption></figure>
+        </div>
+        <p class="caveat"><b>Caveat</b>Signed integrated gradients pass, but that is a different attribution and close to tautological. The overlays above are a model view, not a diagnosis: 9 extreme-score patients, at most 24 sampled tiles each, dominated by one or two tiles, randomisation check inconclusive.</p>
       </section>
 
       <section class="panel report-wrap" id="panel-report" role="tabpanel" aria-labelledby="tab-report">

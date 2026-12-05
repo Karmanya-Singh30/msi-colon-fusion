@@ -1,0 +1,17 @@
+{
+ "repro": {
+  "auroc_here": 0.6799382716049381,
+  "auroc_phase5": 0.6799382716049381,
+  "max_abs_diff": 7.650604250120097e-08
+ },
+ "tile_pitch_px": 1016,
+ "vmax_fig1": 12.237495422363281,
+ "vmax_fig5": 2.5789623260498047,
+ "shift_spearman_all_vs_24": {
+  "all": 0.7892244624090644,
+  "MSI-H": 0.6806355606758833,
+  "MSS": 0.7957890621584014
+ },
+ "median_cached_tiles": 49.0,
+ "max_cached_tiles": 500
+}

@@ -64,6 +64,7 @@ main, .tabs { position: relative; z-index: 1; }
 .readout { min-height: 3.2rem; margin: 0.8rem 0 0; padding: 0.6rem 0.9rem; border: 2px solid var(--ink); background: color-mix(in oklch, var(--ground) 85%, white); font: 600 1.05rem/1.35 var(--cond); letter-spacing: 0.02em; max-width: 62ch; }
 
 .plates.small { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
+.plates.small.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; }
 .plates.small figcaption { display: none; }
 .plates.small figure:hover figcaption { display: block; }
 .report-wrap { padding-top: 1rem; }
