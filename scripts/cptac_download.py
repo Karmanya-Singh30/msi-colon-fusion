@@ -1,5 +1,5 @@
 """Step 1. Download the manifest's 62 IDC series (one tumour slide per labelled patient) to D:/Data/msi-colon/raw/cptac/<patient>/.
-Resumable. Hard cap: refuses to start if manifest size > 30 GB. Manifest (cptac_tables/manifest.csv) was built interactively; no script rebuilds it (see reports/phase6_external/README.md)."""
+Resumable. Hard cap: refuses to start if manifest size > 30 GB. Manifest cptac_tables/manifest.csv is reproduced by scripts/build_cptac_manifest.py (offline idc-index + samp.json; no --manifest option exists)."""
 import sys
 from pathlib import Path
 

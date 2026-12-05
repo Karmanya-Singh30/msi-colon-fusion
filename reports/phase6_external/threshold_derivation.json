@@ -1,0 +1,26 @@
+{
+  "zip": "D:/Data/msi-colon/raw/TRAIN.zip",
+  "n_tiles_in_zip": 19557,
+  "n_sampled": 2000,
+  "seed": 0,
+  "tissue_fraction_pct": {
+    "p1": 0.48681949615478515,
+    "p5": 0.5936985015869141,
+    "p10": 0.6571125030517578
+  },
+  "blur_laplacian_var_pct": {
+    "p1": 45.7983362197876,
+    "p5": 129.0862548828125,
+    "p10": 213.37825622558594
+  },
+  "committed": {
+    "min_tissue": 0.5,
+    "min_blur": 100.0,
+    "sat_thr": 0.08
+  },
+  "frac_tcga_sample_passing_committed": 0.956,
+  "frac_pass_tissue_only": 0.989,
+  "frac_pass_blur_only": 0.965,
+  "tissue_default_at_or_below_p1": false,
+  "blur_default_at_or_below_p1": false
+}

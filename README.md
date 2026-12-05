@@ -77,15 +77,11 @@ Nothing under `D:\Data\msi-colon` is in git (zips, tiles, feature caches, tables
 - Images: Zenodo record 3832231 (`TRAIN.zip`, `TEST.zip`), CC BY 4.0, placed in `D:\Data\msi-colon\raw`.
 - Genomics: cBioPortal study `coadread_tcga_pan_can_atlas_2018` (mutations via API, RNA, CNA, clinical), fetched by `scripts/download_tables.sh` into `D:\Data\msi-colon\tables\cbioportal`.
 - Features: produced by `scripts/extract_features.py` into `D:\Data\msi-colon\features`.
-- Models: `timm/resnet50.a1_in1k` (Apache-2.0) and `owkin/phikon` (Hugging Face licence "other"; terms not read), downloaded on first use.
+- Models: `timm/resnet50.a1_in1k` (Apache-2.0) and `owkin/phikon` (Owkin non-commercial licence: research use only, attribution and ShareAlike; no Phikon features are stored in this repo), downloaded on first use.
 
 ## Limitations
 
 See the Limitations section of `report/report.md` and the audits in `reports/audit_*.md`. In short: 63 MSI-H patients, one development data source (TCGA; the only external check, image-only on CPTAC, showed no detectable transfer), ABMIL hyperparameters fixed after image-only results, "strict" genomics still carries MSI/hypermutation proxies, attention is not shown faithful, per-site AUROCs on few positives are anecdotal, and the independent audits of every phase are in `reports/audit_*.md` (Phases 2 and 3 failed twice before passing in round 3).
 
-## Licence
-
-No licence file is present in this repository yet; choose one before sharing the code. Data are subject to their own terms (Zenodo 3832231 CC BY 4.0; TCGA/cBioPortal; model weights as listed above).
-
 ## License
-Code is MIT (see `LICENSE`). Data and model weights keep their own licences: Zenodo 3832231 (CC BY 4.0), TCGA/CPTAC data terms, timm `resnet50.a1_in1k` (Apache-2.0), `owkin/phikon` (licence "other", terms not read).
+Code is MIT (see `LICENSE`). Data and model weights keep their own licences: Zenodo 3832231 (CC BY 4.0), TCGA/CPTAC data terms, timm `resnet50.a1_in1k` (Apache-2.0), `owkin/phikon` (Owkin non-commercial licence).

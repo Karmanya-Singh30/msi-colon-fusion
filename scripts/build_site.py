@@ -28,7 +28,7 @@ css = """body{font:15px/1.55 Georgia,serif;max-width:860px;margin:2rem auto;padd
 h1{font-size:1.6rem}h2{margin-top:2rem;border-bottom:1px solid #ccc}table{border-collapse:collapse;margin:1rem 0;font:13px sans-serif}
 td,th{border:1px solid #bbb;padding:3px 7px}img{max-width:100%}code{background:#f2f2f2;padding:0 3px}
 .note{background:#fff3cd;padding:.6rem 1rem;border-left:4px solid #e0a800;font:14px sans-serif}
-@media print{body{max-width:none;font-size:11px}img{page-break-inside:avoid}table{page-break-inside:avoid}}"""
+@page{size:A4;margin:12mm}@media print{body{max-width:none;font-size:10px;line-height:1.4;margin:0}h2{margin-top:1rem}img{page-break-inside:avoid;max-width:78%}table{page-break-inside:avoid;font-size:9.5px}}"""
 banner = '<p class="note">Research code on public, de-identified data. Not for clinical use. Results are a negative/null study: strict genomics is proxy-bearing, fusion adds nothing beyond genomics, and the image model did not transfer to CPTAC.</p>'
 html = f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MSI-H vs MSS: signal versus leakage</title><style>{css}</style><body>{banner}{body}</body></html>'
 (root / "site/index.html").write_text(html, encoding="utf-8")
