@@ -85,7 +85,7 @@ const stops = [
 
       <section class="formation" id="decay">
         <h2>The image model gets worse the further it travels</h2>
-        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection, from one pre-declared 24-tile bag; other bags give 0.65 to 0.74. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p></div>
+        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection, from one pre-declared 24-tile bag; other bags give 0.65 to 0.74. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p><p>Which 24 tiles are drawn also matters: over 10 bags the same models average 0.716 (range 0.676 to 0.762). Phikon scores about 0.88, but it was pre-trained on TCGA slides, so that gain is not evidence of generalisation.</p></div>
         <Forest rows={decay} domain={[0.3, 0.8]} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8]} ref={0.5} refLabel="chance"
           title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5."
           caption="ABMIL, declared configuration. CPTAC: 62 patients, 14 MSI-H, applied once without tuning. Tile-mean logistic scored 0.451 [0.277, 0.625] there." />
