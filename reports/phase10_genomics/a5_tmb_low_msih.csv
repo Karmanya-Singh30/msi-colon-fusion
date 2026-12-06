@@ -1,0 +1,5 @@
+subgroup,model,n,called_MSIH_majority,ci_lo,ci_hi,mean_repeat_sensitivity,median_pct_rank
+TMB-low MSI-H (count<150),image,2,0,0.0,0.841886116991581,0.0,0.3108747044917258
+TMB-low MSI-H (count<150),genomics,2,0,0.0,0.841886116991581,0.16666666666666666,0.6430260047281324
+TMB-low MSI-H (count<150),fusion,2,0,0.0,0.841886116991581,0.0,0.5059101654846336
+TMB-low MSI-H (count<150),tmb,2,0,0.0,0.841886116991581,0.0,0.4243498817966903

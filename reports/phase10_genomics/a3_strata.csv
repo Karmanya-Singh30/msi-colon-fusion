@@ -1,0 +1,8 @@
+n,n_pos,auroc_tmb,lo_tmb,hi_tmb,auroc_panel,lo_panel,hi_panel,scheme,stratum,count_min,count_max,diff_panel_minus_tmb,diff_lo,diff_hi
+314,2,,,,,,,A_abs,low,12,149,,,
+42,2,,,,,,,A_abs,ambiguous,150,530,,,
+67,59,,,,,,,A_abs,high,661,11414,,,
+102,1,,,,,,,B_quartile,Q3,111,151,,,
+108,1,,,,,,,B_quartile,Q2,85,110,,,
+105,61,0.8114754098360656,0.6920348233988323,0.9215296155468491,0.797317436661699,0.6896085600907028,0.8947856146456511,B_quartile,Q4,152,11414,-0.014157973174366623,-0.08119376599740454,0.0491537501722368
+108,0,,,,,,,B_quartile,Q1,12,84,,,

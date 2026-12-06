@@ -1,0 +1,7 @@
+model,auprc,auprc_without_8_hypermutated_MSS,hypermutated_MSS_median_pct_rank,n_MSIH_scored_below_top_hypermutated_MSS
+tmb,0.708,0.973,0.992,63
+panel,0.744,0.907,0.974,58
+tmb_panel,0.778,0.947,0.968,60
+tmb_panel_free,0.829,0.949,0.948,60
+mech,0.89,0.89,0.233,2
+mech_tmb,0.942,0.943,0.8,3

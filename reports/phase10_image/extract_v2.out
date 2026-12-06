@@ -1,0 +1,46 @@
+Loading weights:   0%|          | 0/439 [00:00<?, ?it/s]Loading weights:   4%|3         | 17/439 [00:00<00:02, 163.15it/s]Loading weights:   8%|7         | 34/439 [00:00<00:03, 107.01it/s]Loading weights:  10%|#         | 46/439 [00:00<00:03, 110.01it/s]Loading weights:  13%|#3        | 58/439 [00:00<00:05, 67.50it/s] Loading weights:  15%|#5        | 67/439 [00:00<00:05, 67.58it/s]Loading weights:  17%|#7        | 75/439 [00:00<00:05, 66.08it/s]Loading weights:  19%|#8        | 83/439 [00:01<00:05, 63.02it/s]Loading weights:  21%|##        | 91/439 [00:01<00:05, 60.15it/s]Loading weights:  23%|##3       | 102/439 [00:01<00:04, 70.81it/s]Loading weights:  26%|##5       | 114/439 [00:01<00:04, 80.84it/s]Loading weights:  28%|##8       | 124/439 [00:01<00:03, 79.78it/s]Loading weights:  31%|###1      | 138/439 [00:01<00:03, 91.23it/s]Loading weights:  85%|########4 | 373/439 [00:01<00:00, 671.36it/s]Loading weights: 100%|##########| 439/439 [00:01<00:00, 239.65it/s]
+2026-12-06 15:01:58,706 device=cuda encoder=phikon-v2 crop=center patients=423 todo=423 tiles_todo=51918
+2026-12-06 15:02:48,823 10/423 patients, 26.7 tiles/s
+2026-12-06 15:03:07,020 20/423 patients, 38.8 tiles/s
+2026-12-06 15:03:23,028 30/423 patients, 43.2 tiles/s
+2026-12-06 15:03:46,562 40/423 patients, 49.2 tiles/s
+2026-12-06 15:03:57,510 50/423 patients, 50.9 tiles/s
+2026-12-06 15:04:16,191 60/423 patients, 52.6 tiles/s
+2026-12-06 15:04:38,266 70/423 patients, 54.0 tiles/s
+2026-12-06 15:05:01,166 80/423 patients, 53.3 tiles/s
+2026-12-06 15:05:35,911 90/423 patients, 54.8 tiles/s
+2026-12-06 15:05:52,854 100/423 patients, 55.7 tiles/s
+2026-12-06 15:06:07,877 110/423 patients, 55.2 tiles/s
+2026-12-06 15:06:27,883 120/423 patients, 55.6 tiles/s
+2026-12-06 15:06:51,465 130/423 patients, 55.3 tiles/s
+2026-12-06 15:07:05,367 140/423 patients, 55.1 tiles/s
+2026-12-06 15:07:20,473 150/423 patients, 55.2 tiles/s
+2026-12-06 15:07:40,580 160/423 patients, 55.1 tiles/s
+2026-12-06 15:07:51,528 170/423 patients, 55.0 tiles/s
+2026-12-06 15:08:05,818 180/423 patients, 55.2 tiles/s
+2026-12-06 15:08:31,019 190/423 patients, 54.8 tiles/s
+2026-12-06 15:09:01,695 200/423 patients, 54.3 tiles/s
+2026-12-06 15:09:34,981 210/423 patients, 54.0 tiles/s
+2026-12-06 15:09:56,070 220/423 patients, 53.7 tiles/s
+2026-12-06 15:10:28,368 230/423 patients, 53.6 tiles/s
+2026-12-06 15:10:53,972 240/423 patients, 53.5 tiles/s
+2026-12-06 15:11:12,757 250/423 patients, 53.5 tiles/s
+2026-12-06 15:11:40,858 260/423 patients, 53.4 tiles/s
+2026-12-06 15:12:02,550 270/423 patients, 53.6 tiles/s
+2026-12-06 15:12:21,802 280/423 patients, 53.7 tiles/s
+2026-12-06 15:12:42,655 290/423 patients, 53.7 tiles/s
+2026-12-06 15:13:06,370 300/423 patients, 53.9 tiles/s
+2026-12-06 15:13:25,793 310/423 patients, 54.0 tiles/s
+2026-12-06 15:13:37,457 320/423 patients, 54.0 tiles/s
+2026-12-06 15:14:01,938 330/423 patients, 54.1 tiles/s
+2026-12-06 15:14:27,862 340/423 patients, 54.2 tiles/s
+2026-12-06 15:14:59,551 350/423 patients, 54.2 tiles/s
+2026-12-06 15:15:18,660 360/423 patients, 54.1 tiles/s
+2026-12-06 15:15:45,649 370/423 patients, 53.6 tiles/s
+2026-12-06 15:16:17,064 380/423 patients, 53.6 tiles/s
+2026-12-06 15:16:41,624 390/423 patients, 53.5 tiles/s
+2026-12-06 15:17:02,512 400/423 patients, 53.5 tiles/s
+2026-12-06 15:17:28,643 410/423 patients, 53.3 tiles/s
+2026-12-06 15:18:10,397 420/423 patients, 53.1 tiles/s
+2026-12-06 15:18:15,245 423/423 patients, 53.2 tiles/s
+{'encoder': 'phikon-v2', 'dim': 1024, 'crop': 'center', 'n_patients': 423, 'n_tiles': 51918, 'zips': {'TRAIN.zip': {'sha256': '5fe61fd69dd72ced14db58ca92918d9a0c02f33344846236dd160cfd976883ab', 'bytes': 1279103781}, 'TEST.zip': {'sha256': 'f8850023d77f2b7cda624738b428e3eb14a2112f07d96cbad4fc170817fa9918', 'bytes': 2084051578}}}

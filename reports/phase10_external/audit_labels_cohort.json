@@ -1,0 +1,34 @@
+{
+ "n_new": 105,
+ "n_old": 105,
+ "both": 105,
+ "disagree": 0,
+ "only_new": [],
+ "only_old": [],
+ "live_MSI_STATUS_equals_cached": true,
+ "patients_with_>1_sample": {},
+ "n_samples_per_patient_MSI_STATUS": {
+  "1": 105
+ },
+ "status_counts": {
+  "kept": 62,
+  "only_normal_slides": 43,
+  "no_label": 5
+ },
+ "idc_patients_total": 178,
+ "idc_patients_not_in_cbioportal": 68,
+ "labelled_kept_by_class": {
+  "0.0": 48,
+  "1.0": 14
+ },
+ "cap": {
+  "on_disk_bytes": 9181956141,
+  "on_disk_GB_decimal": 9.181956141,
+  "cap_GB": 10,
+  "headroom_GB": 0.8180438589999994,
+  "normal_only_patients": 43,
+  "smallest_slide_each_total_GB_decimal": 6.337422184939521,
+  "smallest_single_normal_slide_MB": 26.530372,
+  "n_normal_only_fitting_in_headroom": 13
+ }
+}

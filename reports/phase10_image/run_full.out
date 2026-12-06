@@ -1,0 +1,28 @@
+abmil fold 0,0 done 25s
+abmil fold 0,1 done 49s
+abmil fold 0,2 done 74s
+abmil fold 0,3 done 102s
+abmil fold 0,4 done 129s
+abmil fold 1,0 done 156s
+abmil fold 1,1 done 185s
+abmil fold 1,2 done 214s
+abmil fold 1,3 done 242s
+abmil fold 1,4 done 274s
+abmil fold 2,0 done 308s
+abmil fold 2,1 done 339s
+abmil fold 2,2 done 370s
+abmil fold 2,3 done 400s
+abmil fold 2,4 done 431s
+                                         auroc     lo     hi  auprc  bal_acc    mcc    acc  auroc_test_split  spearman_ntiles_mss  spearman_ntiles_msih
+BASE_phikon_24tile_C0.1                  0.886  0.833  0.928  0.672    0.785  0.440  0.779             0.892               -0.054                -0.136
+C1_phikon_alltiles_meanstd_LR (PRIMARY)  0.885  0.830  0.931  0.665    0.798  0.484  0.820             0.891               -0.035                 0.030
+C2_phikonv2_alltiles_meanstd_LR          0.877  0.823  0.923  0.673    0.801  0.485  0.817             0.888               -0.028                -0.058
+C3_ensemble_phikon+phikonv2              0.884  0.830  0.930  0.677    0.792  0.468  0.809             0.898               -0.040                -0.015
+C4_nested_ABMIL_vs_LR_phikon_alltiles    0.885  0.830  0.931  0.665    0.798  0.484  0.820             0.891               -0.035                 0.030
+REF_resnet50_24tile_tilemean             0.800  0.734  0.860  0.454      NaN    NaN    NaN             0.786               -0.060                -0.160
+REF_resnet50_24tile_ABMIL                0.687  0.611  0.762  0.349      NaN    NaN    NaN             0.655               -0.068                -0.057
+DIAG_plain_ABMIL_phikon_alltiles         0.875  0.817  0.924  0.689    0.785  0.461  0.809             0.886               -0.049                -0.073
+CTRL1_log_ntiles_only                    0.833  0.788  0.872  0.369    0.830  0.478  0.733             0.523                0.731                 0.563
+CTRL4_resnet50_alltiles_meanstd_LR       0.897  0.852  0.935  0.616    0.832  0.521  0.815             0.887                0.286                 0.035
+CTRL5_cap40_log_ntiles_only              0.574  0.507  0.642  0.169    0.599  0.182  0.329             0.442                0.559                 0.188
+{'mean': np.float64(0.8795502645502644), 'sd': np.float64(0.006687594876739199), 'min': np.float64(0.8693121693121694), 'max': np.float64(0.8860229276895943)}

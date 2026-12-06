@@ -1,0 +1,3 @@
+model,auroc,auprc,auprc_without_8_hypermutated_MSS,hypermutated_MSS_median_pct_rank
+tmb_panel_free,0.962,0.829,0.949,0.948
+tmb_panel_free_noPOLE_POLD1,0.964,0.797,0.955,0.967

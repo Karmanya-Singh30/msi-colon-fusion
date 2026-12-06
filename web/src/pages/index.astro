@@ -24,7 +24,7 @@ md = md.replace(/^# .+\n/, '').replace(/^DRAFT\..*\n/m, '')
 const body = marked.parse(md);
 
 const stops = [
-  ['answer', 'Answer'], ['ladder', 'Ladder'], ['proxy', 'Proxy'], ['decay', 'Image'], ['calib', 'Calibration'],
+  ['answer', 'Answer'], ['ladder', 'Ladder'], ['proxy', 'Proxy'], ['decay', 'Image'], ['calib', 'Calibration'], ['metrics', 'Metrics'],
   ['fusion', 'Fusion'], ['attention', 'Attention'], ['report', 'Report'],
 ];
 ---
@@ -76,7 +76,7 @@ const stops = [
         <div class="prose">
           <p>Removing 24 MSI-prone genes from the strict panel drops it from 0.931 to 0.844 (difference -0.087 [-0.160, -0.021]). Removing 24 random genes costs far less, about 0.02 on average, and only 1 of 200 draws fell as low. The gene list was chosen post hoc and from memory, so this is a loose control, and one auditor's run reached 0.809, so 0.844 is not a floor.</p>
           <p>TMB alone scores 0.964, higher than the main strict models. Residualising rung 3 on TMB lowers it to 0.623, a lower bound, not an attribution, since TMB is itself a consequence of MSI status.</p>
-          <p>The same frozen model on MSK-IMPACT (778 patients, targeted panel) scores 0.964 [0.938, 0.984], and 0.897 without the MSI-prone genes. A raw mutation count alone gives 0.956 there, so the transfer is a hypermutation proxy reproduced externally, not independent evidence.</p>
+          <p>The same frozen model on MSK-IMPACT (778 patients, targeted panel) scores 0.964 [0.938, 0.984], and 0.897 without the MSI-prone genes. A raw mutation count alone gives 0.956 there, so the transfer is a hypermutation proxy reproduced externally, not independent evidence.</p><p>Tested directly: TMB alone scores 0.962, TMB plus the panel 0.950, difference -0.012 [-0.048, 0.012]. The panel adds nothing detectable over TMB. All 8 hypermutated MSS patients (POLE or POLD1 variants) are called MSI-H by genomics, TMB and fusion, which is consistent with a proxy (n = 8).</p>
         </div>
         <Forest rows={proxy} domain={[0.5, 1]} ticks={[0.5, 0.6, 0.7, 0.8, 0.9, 1]} ref={0.5} refLabel="chance"
           title="Proxy tests on the strict panel" desc="Strict panel 0.931, minus random genes 0.909, minus MSI-prone genes 0.844, residualised on TMB 0.623, MSK-IMPACT 0.964, MSK-IMPACT minus MSI-prone genes 0.897."
@@ -85,7 +85,7 @@ const stops = [
 
       <section class="formation" id="decay">
         <h2>The image model gets worse the further it travels</h2>
-        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection, from one pre-declared 24-tile bag; other bags give 0.65 to 0.74. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p><p>Which 24 tiles are drawn also matters: over 10 bags the same models average 0.716 (range 0.676 to 0.762). Phikon scores about 0.88, but it was pre-trained on TCGA slides, so that gain is not evidence of generalisation.</p></div>
+        <div class="prose"><p>Every step away from the training sites costs AUROC. The 0.680 is optimistic by selection, from one pre-declared 24-tile bag; other bags give 0.65 to 0.74. Slides in CPTAC are probably frozen sections, so the last row is a domain-shift result, not a clean test of the biology.</p><p>Which 24 tiles are drawn also matters: over 10 bags the same models average 0.716 (range 0.676 to 0.762). Phikon scores about 0.88, but it was pre-trained on TCGA slides, so that gain is not evidence of generalisation. Four further Phase 10 candidates (Phikon on all tiles, Phikon-v2, their mean, a nested choice) land at 0.877 to 0.885 and none beats the 24-tile baseline of 0.886. Bag size is a confound in this tile set: the tile count alone scores 0.833, so more tiles cannot be credited to image content.</p></div>
         <Forest rows={decay} domain={[0.3, 0.8]} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8]} ref={0.5} refLabel="chance"
           title="Image model AUROC across settings" desc="ABMIL AUROC with 95% interval: 0.680 in patient-level cross-validation, 0.606 with sites held out, 0.515 on CPTAC-COAD, whose interval spans 0.5."
           caption="ABMIL, declared configuration. CPTAC: 62 patients, 14 MSI-H, applied once without tuning. Tile-mean logistic scored 0.451 [0.277, 0.625] there." />
@@ -97,6 +97,22 @@ const stops = [
           <p>Raw genomics probabilities have an expected calibration error of 0.237. Isotonic recalibration brings it to 0.027 and Platt scaling to about 0.08. Conformal prediction (Mondrian split, per class) covers MSS and MSI-H at 0.895 and 0.910 for genomics, 0.902 and 0.910 for the image model, and 0.868 and 0.915 for fusion.</p>
           <p class="caveat"><b>Caveat</b>Cross-fitting breaks exchangeability, so these sets carry no coverage guarantee. A referral rule against random selection gives paired differences that include zero. Exploratory.</p>
         </div>
+      </section>
+
+      <section class="formation" id="metrics">
+        <h2>Accuracy alone would mislead</h2>
+        <div class="prose">
+          <p>A model that always says MSS is 85.1% accurate (360 of 423). So the table also shows balanced accuracy and MCC, with thresholds chosen inside cross-validation only. Only TMB and genomics pass 93% accuracy, and that reflects TMB nearly defining the label, not an independent signal.</p>
+        </div>
+        <div class="report"><table>
+          <thead><tr><th>Model</th><th>AUROC</th><th>Accuracy</th><th>Balanced acc.</th><th>MCC</th></tr></thead>
+          <tbody>
+            <tr><td>Image-only (ABMIL, ResNet-50)</td><td>0.680</td><td>0.734</td><td>0.619</td><td>0.196</td></tr>
+            <tr><td>Genomics (strict panel)</td><td>0.931</td><td>0.937</td><td>0.913</td><td>0.772</td></tr>
+            <tr><td>TMB alone</td><td>0.962</td><td>0.972</td><td>0.957</td><td>0.892</td></tr>
+            <tr><td>Fusion</td><td>0.928</td><td>0.935</td><td>0.896</td><td>0.756</td></tr>
+          </tbody></table></div>
+        <p class="caveat"><b>Caveat</b>Always-MSS accuracy is 0.851 and AUPRC chance is 0.149. The image-only accuracy is below that baseline. Phikon (exploratory) reaches balanced accuracy about 0.80.</p>
       </section>
 
       <section class="formation" id="fusion">
