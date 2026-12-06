@@ -4,6 +4,8 @@ MSI-H vs MSS colorectal cancer from H&E tiles and tumour genomics, built to meas
 
 Research code on public, de-identified TCGA data. **Not for clinical use.**
 
+**Live results site:** https://karmanya-singh30.github.io/msi-colon-fusion/
+
 ## Overview
 
 Question: do H&E tiles, tumour genomics, or both predict MSI-H vs MSS status in colorectal cancer, and how much of the apparent performance is leakage or proxy signal? Cohort: 423 TCGA patients, only 63 MSI-H, so every interval is wide. Evaluation is patient-level repeated 5x3 cross-validation with bootstrap confidence intervals, and the design was pre-registered (`PLAN.md`).
@@ -133,12 +135,12 @@ See the Limitations section of `report/report.md` and the audits in `reports/aud
 ## License
 Code is MIT (see `LICENSE`). Data and model weights keep their own licences: Zenodo 3832231 (CC BY 4.0), TCGA/CPTAC data terms, timm `resnet50.a1_in1k` (Apache-2.0), `owkin/phikon` (Owkin non-commercial licence).
 
-## Results website (local only)
+## Results website
 
-`web/` is an Astro site that renders `report/report.md` with native charts (leakage ladder, image-model decay, fusion and faithfulness intervals). Chart numbers live in `web/src/data/results.js` and `npm run build` fails if any is missing from the report.
+`web/` is an Astro site (dark mode toggle, print stylesheet) that renders `report/report.md` with native charts (leakage ladder, image-model decay, fusion and faithfulness intervals). Chart numbers live in `web/src/data/results.js` and `npm run build` fails if any is missing from the report.
 
 ```powershell
 cd web; npm install; npm run build; npm run preview   # http://localhost:4321
 ```
 
-The older single-file `site/index.html` (built by `scripts/build_site.py`) still works from a folder. Neither is deployed.
+The older single-file `site/index.html` (built by `scripts/build_site.py`) still works from a folder. The Astro site is deployed free on GitHub Pages from the `gh-pages` branch (https://karmanya-singh30.github.io/msi-colon-fusion/). To redeploy: `cd web; npm run build`, then push the contents of `web/dist` (plus an empty `.nojekyll`) to `gh-pages`. `web/astro.config.mjs` sets the `/msi-colon-fusion/` base path; for local preview use `npm run preview`.
