@@ -27,3 +27,4 @@ __pycache__/
 *.bmp
 !screenshot/*.png
 !web/public/figures/*.png
+.playwright-mcp/
