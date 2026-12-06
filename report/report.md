@@ -228,6 +228,8 @@ Reproducibility of caches. Features are reproduced numerically, not bitwise: re-
 
 Explanations. Attention is not shown faithful. The galleries are not heatmaps; the Phase 9 slide-coordinate overlays cover only 9 extreme-score patients with up to 24 sampled tiles each and have no pathologist review. The image model is weak (0.680), which limits every image explanation. The panel gene provenance and the explanation GPU pipeline were not re-verified by the audit.
 
+Phase 10 and later exploratory analyses. The Phikon image result (about 0.886) is a post hoc encoder comparison, not the pre-registered primary; the Phase 10 protocol files are untracked in git, so their ordering before the results rests on file timestamps; all Phase 10 audits were run by independent model sessions, not by human experts or a pathologist. The Zenodo tile set has a bag-size confound (the tile count alone scores 0.833), CPTAC slides are probably frozen sections (unconfirmed), no open labelled independent FFPE colorectal set was found, and the gated encoder H-optimus-0 was not run. Subgroup analyses by TMB band were not estimable with so few MSI-H patients in the ambiguous range, so no subgroup claim is made.
+
 Clinical use. Nothing here supports a clinical claim: strict genomics (0.931) depends on proxies, and the image model is weak with no detectable transfer to CPTAC or across sites.
 
 ## Reproducibility

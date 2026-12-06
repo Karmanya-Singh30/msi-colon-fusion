@@ -188,3 +188,14 @@ html[data-theme='dark'] {
   --forbid-soft: oklch(0.32 0.07 85);
 }
 html[data-theme='dark'] .plates img, html[data-theme='dark'] .report img { filter: brightness(0.9); }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .rail, .theme, .readout { display: none !important; }
+  main { margin-left: 0; }
+  html[data-theme='dark'] { color-scheme: light; --ground: #fff; --ground-2: #f2f2f2; --ink: #111; --ink-2: #444; --grid: #ddd; --leak: #b3401f; --leak-soft: #f6dfd6; --honest: #2a4a9a; --honest-soft: #dfe6f6; --strict: #2f6b45; --strict-soft: #dff0e4; --forbid: #7a6112; --forbid-soft: #f6ecc8; }
+  body { background-image: none; font-size: 10.5px; line-height: 1.45; }
+  .formation { break-inside: avoid-page; padding: 1rem 0; }
+  .report table { font-size: 8.5px; }
+  .bed, .ci, .pt { animation: none !important; }
+}

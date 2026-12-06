@@ -35,7 +35,7 @@ const stops = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content="A MSI-H versus MSS colorectal cancer study that measures its own leakage and proxy inflation. Research code, not for clinical use." />
-  <script is:inline>(function(){var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})()</script>
+  <script is:inline>(function(){var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})()</script>
 </head>
 <body>
   <nav class="rail" aria-label="Sections">
